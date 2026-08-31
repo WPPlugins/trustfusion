@@ -1,0 +1,115 @@
+/* ============ Admin Base Styles ============ */
+.tf-profile-block {
+    background: #fff;
+    padding: 15px;
+    margin: 20px 0;
+    border: 1px solid #e1e1e1;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+/* ✅ Star Styling (Admin Preview) */
+.tf-stars {
+    font-size: 18px;
+    line-height: 1;
+    color: var(--tf-star-color, #FFD700);
+}
+
+/* ✅ Review Card Preview */
+.tf-review-card {
+    background: var(--tf-bg-color, #fff);
+    color: var(--tf-font-color, #333);
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: var(--tf-box-shadow, 0 2px 8px rgba(0,0,0,0.08));
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 140px;
+}
+.tf-review-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+}
+
+/* ✅ Review Header (Admin Preview) */
+.tf-review-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.tf-review-card p {
+    font-size: 14px;
+    color: var(--tf-text-color, #555);
+    margin: 0;
+}
+
+/* ✅ Grid Preview */
+.tf-review-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+/* ✅ List Preview */
+.tf-review-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* ✅ Carousel Preview */
+.tf-carousel-container {
+    position: relative;
+    overflow: hidden;
+    padding: 5px;
+}
+.tf-carousel {
+    display: flex;
+    gap: 10px;
+    transition: transform 0.4s ease-in-out;
+    will-change: transform;
+}
+.tf-carousel .tf-review-card {
+    flex: 0 0 calc(33.33% - 7px);
+    box-sizing: border-box;
+}
+.tf-carousel-nav {
+    position: absolute;
+    top: 45%;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 5px;
+    pointer-events: none;
+}
+.tf-carousel-nav button {
+    pointer-events: all;
+    background: #0073aa;
+    color: #fff;
+    border: none;
+    padding: 8px 12px;
+    cursor: pointer;
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    transition: background 0.2s ease;
+}
+.tf-carousel-nav button:hover {
+    background: #005f8d;
+}
+
+/* ✅ Live Preview Wrapper */
+.tf-reviews-preview {
+    --tf-font-color: #333;
+    --tf-star-color: #FFD700;
+    --tf-bg-color: #fff;
+    --tf-text-color: #000;
+    --tf-box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    color: var(--tf-text-color);
+}
