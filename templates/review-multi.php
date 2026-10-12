@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
 /** @var string $layout         — 'grid' | 'list' | 'carousel' */
 /** @var int    $limit          — max reviews to display */
 
-// Only ever include()d from TrustFusion_Shortcode::render() — locals aren't reachable elsewhere, so PrefixAllGlobals doesn't apply.
+// Only ever include()d from TrustFusion_Free_Shortcode::render() — locals aren't reachable elsewhere, so PrefixAllGlobals doesn't apply.
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 
 if (!function_exists('trustfusion_review_text')) {

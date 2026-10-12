@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-class TrustFusion_Repository
+class TrustFusion_Free_Repository
 {
 
     private string $reviews_table;

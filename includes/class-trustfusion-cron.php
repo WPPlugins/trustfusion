@@ -6,65 +6,38 @@ if (!defined('ABSPATH')) {
 require_once __DIR__ . '/class-trustfusion-repository.php';
 require_once __DIR__ . '/class-trustfusion-api-client.php';
 
-class TrustFusion_Cron
+class TrustFusion_Free_Cron
 {
-    /** How often the automatic (unattended) background sync actually does work. */
-    const FREE_SYNC_INTERVAL = 30 * DAY_IN_SECONDS;
-
+    /**
+     * The Free plugin never syncs reviews on its own schedule or via a manual
+     * button — the only time it ever calls the API is the one-off fetch when
+     * a business is first connected (see admin-add-new.php), plus this
+     * class's reconcile_now(), fired once on plugin activation/reactivation
+     * so existing connections reflect current data right away. There is
+     * deliberately no recurring WP-Cron event here (unlike TrustFusion Pro's
+     * weekly sync) — Free usage is unlimited in count but gets no ongoing
+     * refresh, which is also what lets the relay's own once-a-month-per-IP
+     * cache (see TFLSS_API::handle_places_reviews()) actually hold: nothing
+     * here forces a fresh fetch outside of that.
+     *
+     * register() only clears a stale 'trustfusion_cron_sync' schedule left
+     * over from versions prior to 2.1.0 that DID run a background job — a
+     * site upgrading from one of those must not keep firing a hook nothing
+     * now listens for.
+     */
     public static function register(): void
     {
-        add_filter('cron_schedules', [__CLASS__, 'add_weekly_interval']);
-        add_action('trustfusion_cron_sync', [__CLASS__, 'run']);
-    }
-
-    public static function add_weekly_interval(array $schedules): array
-    {
-        if (empty($schedules['weekly'])) {
-            $schedules['weekly'] = [
-                'interval' => 7 * DAY_IN_SECONDS,
-                'display'  => __('Once Weekly', 'trustfusion'),
-            ];
-        }
-        return $schedules;
-    }
-
-    /**
-     * Automatic sync — the WP-Cron event itself still fires weekly for every
-     * site (unchanged), but this only actually does work about once a month,
-     * to keep unattended background Google API usage sustainable via the
-     * relay. The initial connect-a-business fetch always works immediately,
-     * since that's a deliberate, one-off, user-initiated action. The manual
-     * "Sync Reviews Now" button also works immediately when the site has its
-     * own Google API key configured (its own quota, not the shared relay);
-     * otherwise it's limited to the same once-a-month cadence as this job —
-     * see TrustFusion_Shortcode::MANUAL_SYNC_COOLDOWN.
-     */
-    public static function run(): void
-    {
-        if (!(int) get_option('trustfusion_cron_enabled', 1)) {
-            return;
-        }
-
-        $last_sync = (int) get_option('trustfusion_last_free_sync', 0);
-        if ($last_sync && (time() - $last_sync) < self::FREE_SYNC_INTERVAL) {
-            return; // too soon since the last sync — skip this run entirely, no API calls made
-        }
-
-        if (self::sync_all_profiles()) {
-            update_option('trustfusion_last_free_sync', time(), false);
+        if (wp_next_scheduled('trustfusion_cron_sync')) {
+            wp_clear_scheduled_hook('trustfusion_cron_sync');
         }
     }
 
     /**
-     * Re-sync every connected business right away, bypassing the once-a-month
-     * cooldown that gates run() and the manual "Sync Reviews Now" button.
-     * Fired once on plugin activation (see TrustFusion_Activator::activate())
-     * so a fresh install or reactivation always reflects current data
-     * immediately, instead of waiting on the normal cooldown.
-     *
-     * Deliberately does NOT touch trustfusion_last_free_sync — this is a
-     * one-off pass, not a "sync happened" event, so it shouldn't push out the
-     * normal weekly-cron/manual-sync cadence.
+     * Re-sync every connected business right away. Fired once on plugin
+     * activation (see TrustFusion_Free_Activator::activate()) so a fresh install
+     * or reactivation reflects current data immediately — this and the
+     * one-off fetch in admin-add-new.php when a business is first connected
+     * are the ONLY two times the Free plugin ever calls the API.
      */
     public static function reconcile_now(): void
     {
@@ -79,9 +52,9 @@ class TrustFusion_Cron
     private static function sync_all_profiles(): bool
     {
         $api_key  = trim((string) get_option('trustfusion_places_api_key', ''));
-        $repo     = new TrustFusion_Repository();
-        $api      = new TrustFusion_API_Client();
-        $cap      = TrustFusion_API_Client::REQUEST_CAP;
+        $repo     = new TrustFusion_Free_Repository();
+        $api      = new TrustFusion_Free_API_Client();
+        $cap      = TrustFusion_Free_API_Client::REQUEST_CAP;
         $profiles = $repo->get_all_profiles(true);
         $any_synced = false;
 
@@ -109,7 +82,7 @@ class TrustFusion_Cron
                 }
             }
             // Only prune deleted reviews when we're confident we fetched the FULL set.
-            if (!empty($upserted_ids) && TrustFusion_API_Client::is_complete_source($out['source'] ?? '')) {
+            if (!empty($upserted_ids) && TrustFusion_Free_API_Client::is_complete_source($out['source'] ?? '')) {
                 $repo->delete_stale_reviews($place_id, $upserted_ids);
             }
 

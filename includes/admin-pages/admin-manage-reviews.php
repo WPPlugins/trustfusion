@@ -9,7 +9,7 @@ if (!current_user_can('manage_options')) {
 // Only ever require_once'd from an admin_menu callback — locals aren't reachable elsewhere, so PrefixAllGlobals doesn't apply.
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 
-$repo     = new TrustFusion_Repository();
+$repo     = new TrustFusion_Free_Repository();
 $profiles = $repo->get_all_profiles(true);
 $hidden   = (array) get_option('trustfusion_hidden_reviews', []);
 

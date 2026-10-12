@@ -3,11 +3,11 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-/** @var array  $reviews  Rows from TrustFusion_Repository::get_reviews() */
+/** @var array  $reviews  Rows from TrustFusion_Free_Repository::get_reviews() */
 /** @var string $place    Place ID */
 /** @var int    $limit    Review count */
 
-// Only ever include()d from TrustFusion_Shortcode::render() — locals aren't reachable elsewhere, so PrefixAllGlobals doesn't apply.
+// Only ever include()d from TrustFusion_Free_Shortcode::render() — locals aren't reachable elsewhere, so PrefixAllGlobals doesn't apply.
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 
 if (!function_exists('trustfusion_review_text')) {
@@ -15,8 +15,8 @@ if (!function_exists('trustfusion_review_text')) {
 }
 
 $profile = null;
-if (class_exists('TrustFusion_Repository') && !empty($place)) {
-    $repo    = new TrustFusion_Repository();
+if (class_exists('TrustFusion_Free_Repository') && !empty($place)) {
+    $repo    = new TrustFusion_Free_Repository();
     $profile = $repo->get_profile($place);
 }
 
@@ -151,5 +151,5 @@ $uid = 'tf-carousel-' . substr(md5($place . $limit), 0, 8);
 <?php
 // Carousel behavior is handled by the shared initCarousels() in
 // assets/js/trustfusion-frontend.js (enqueued by the shortcode), not an inline
-// script — see TrustFusion_Shortcode::render().
+// script — see TrustFusion_Free_Shortcode::render().
 // phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound

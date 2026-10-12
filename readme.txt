@@ -5,7 +5,7 @@ Tags: google reviews, reviews, schema, business profile, google business
 Requires at least: 5.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.0.6
+Stable tag: 2.0.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,7 +21,7 @@ Display your Google Business Profile reviews on your WordPress site, synced serv
 * Multi-location support: connect and display reviews from more than one business, individually or merged into a single feed.
 * Hide/show individual reviews from the admin without deleting them.
 * JSON-LD `AggregateRating` schema markup, using the business's real Google rating and review count.
-* Automatic sync via WP-Cron (about once a month); the manual "Sync Now" button matches that cadence via the relay, or works anytime once you add your own Google API key.
+* Reviews are fetched when you connect a business, when you reactivate the plugin, or by clicking "Sync Reviews Now" (up to once a month per business) — there's no ongoing background sync on the Free plan. [TrustFusion Pro](https://reviews.webcitylab.com/) adds weekly automatic syncing plus unlimited manual sync.
 * Shortcode: `[trustfusion_reviews]` (supports `id`, `place_id`, `ids`, `layout`, and `limit` attributes).
 
 [TrustFusion Pro](https://reviews.webcitylab.com/) is a separate plugin, sold directly at reviews.webcitylab.com (not listed on or distributed through WordPress.org), with official Google OAuth connect and a higher review-sync ceiling for licensed sites.
@@ -59,7 +59,7 @@ Yes, from the **Manage Reviews** admin page. Hidden reviews are excluded from bo
 This plugin connects to external services to fetch and display your Google reviews. Details below.
 
 1. **Google Business Profile API / Google Places API**
-Used to search for your business and fetch its reviews, rating, and business details for display on your site. This happens when: you search for a business on the "Add New" admin page, you connect a business (via the TrustFusion relay, or your own Google Maps/Places API key if you've added one), and during the monthly automatic sync (and manual "Sync Now"). Data sent to Google includes your search query and/or the connected business's Google Place ID.
+Used to search for your business and fetch its reviews, rating, and business details for display on your site. This happens when: you search for a business on the "Add New" admin page, you connect a business (via the TrustFusion relay, or your own Google Maps/Places API key if you've added one), you reactivate the plugin, or you click "Sync Reviews Now" (up to once a month per business). Data sent to Google includes your search query and/or the connected business's Google Place ID.
 This service is provided by Google LLC — [Google APIs Terms of Service](https://developers.google.com/terms) — [Google Privacy Policy](https://policies.google.com/privacy).
 
 2. **TrustFusion Relay (reviews.webcitylab.com)**
@@ -67,6 +67,17 @@ When you connect a business without entering your own Google API key (the defaul
 This service is provided by Web City Lab — [Terms of Service](https://reviews.webcitylab.com/terms-of-service-trustfusion/) — [Privacy Policy](https://reviews.webcitylab.com/privacy-policy-trustfusion/) — [Data Deletion Policy](https://reviews.webcitylab.com/data-deletion-policy-trustfusion/).
 
 == Changelog ==
+
+= 2.0.9 =
+* Fixed: running TrustFusion Free and TrustFusion Pro active on the same site at once caused a fatal PHP error (both plugins declared identically-named internal classes). Free's internal classes are now uniquely named so this can never collide, regardless of which plugin happens to load first.
+* Added: if TrustFusion Pro is detected active, Free now automatically deactivates itself with an explanatory notice — the two aren't meant to run together, and Pro is a full superset, so there's nothing Free adds once Pro is active. Connected businesses and reviews are untouched.
+
+= 2.0.8 =
+* Brought back: the "Sync Reviews Now" button, removed in 2.0.7 — it's limited to once a month per business (matching the relay's own once-a-month-per-IP cache) so it still can't be used to repeatedly hit the shared relay. There's still no automatic/background sync at all; this is the only on-demand refresh option on the Free plan.
+
+= 2.0.7 =
+* Removed: the "Sync Reviews Now" manual button and the monthly background WP-Cron sync. The Free plugin now only ever fetches reviews once when you connect a business, plus once more if you reactivate the plugin — ongoing/on-demand syncing is a TrustFusion Pro feature. Sites upgrading from an older version with the background sync already scheduled have it cleared automatically.
+* Removed: the "Auto-Sync" toggle from Settings, since there's no background sync left to toggle.
 
 = 2.0.6 =
 * Removed the remaining promotional links to TrustFusion Pro from the admin UI (Plugins list row action and dashboard banner).

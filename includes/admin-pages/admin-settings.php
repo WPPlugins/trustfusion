@@ -14,7 +14,6 @@ $defaults = [
     'trustfusion_profile_enabled'  => 1,
     'trustfusion_default_layout'               => 'grid',
     'trustfusion_assets_on_demand'             => 1,
-    'trustfusion_cron_enabled'     => 1,
     'trustfusion_places_api_key'   => '',
 ];
 
@@ -22,7 +21,6 @@ $values = [
     'trustfusion_profile_enabled'  => (int)    get_option('trustfusion_profile_enabled',  $defaults['trustfusion_profile_enabled']),
     'trustfusion_default_layout'               => (string) get_option('trustfusion_default_layout',               $defaults['trustfusion_default_layout']),
     'trustfusion_assets_on_demand'             => (int)    get_option('trustfusion_assets_on_demand',             $defaults['trustfusion_assets_on_demand']),
-    'trustfusion_cron_enabled'     => (int)    get_option('trustfusion_cron_enabled',     $defaults['trustfusion_cron_enabled']),
     'trustfusion_places_api_key'   => (string) get_option('trustfusion_places_api_key',   $defaults['trustfusion_places_api_key']),
 ];
 
@@ -39,22 +37,11 @@ if (
     $values['trustfusion_default_layout'] = $chosen_layout;
 
     $values['trustfusion_assets_on_demand'] = !empty($_POST['trustfusion_assets_on_demand']) ? 1 : 0;
-    $values['trustfusion_cron_enabled']     = !empty($_POST['trustfusion_cron_enabled'])     ? 1 : 0;
 
     $values['trustfusion_places_api_key'] = sanitize_text_field(wp_unslash($_POST['trustfusion_places_api_key'] ?? ''));
 
     foreach ($values as $key => $val) {
         update_option($key, $val, false);
-    }
-
-    // Cron scheduling toggle
-    if ($values['trustfusion_cron_enabled']) {
-        if (!wp_next_scheduled('trustfusion_cron_sync')) {
-            $recurrence = isset(wp_get_schedules()['weekly']) ? 'weekly' : 'daily';
-            wp_schedule_event(time(), $recurrence, 'trustfusion_cron_sync');
-        }
-    } else {
-        wp_clear_scheduled_hook('trustfusion_cron_sync');
     }
 
     echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__('Settings saved.', 'trustfusion') . '</p></div>';
@@ -100,18 +87,10 @@ if (
                     </label>
                 </td>
             </tr>
-            <tr>
-                <th scope="row"><?php esc_html_e('Auto-Sync', 'trustfusion'); ?></th>
-                <td>
-                    <label>
-                        <input type="checkbox" name="trustfusion_cron_enabled" value="1"
-                            <?php checked(1, $values['trustfusion_cron_enabled']); ?>>
-                        <?php esc_html_e('Automatically refresh reviews about once a month via WP-Cron.', 'trustfusion'); ?>
-                    </label>
-                    <p class="description"><?php esc_html_e('Use the "Sync Reviews Now" button on the My Businesses page for an immediate refresh at any time.', 'trustfusion'); ?></p>
-                </td>
-            </tr>
         </table>
+        <p class="description" style="margin-top:-8px">
+            <?php esc_html_e('Reviews are fetched once when you connect a business, and refreshed automatically if you reactivate the plugin. There\'s no ongoing background sync on the Free plan, but you can click "Sync Reviews Now" on the My Businesses page up to once a month per business. Upgrade to TrustFusion Pro for weekly automatic syncing and unlimited manual sync.', 'trustfusion'); ?>
+        </p>
 
         <h2><?php esc_html_e('Google Maps API Key', 'trustfusion'); ?></h2>
         <p class="description" style="max-width:620px;margin-bottom:12px">

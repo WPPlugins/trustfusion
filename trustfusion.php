@@ -3,7 +3,7 @@
  * Plugin Name:       TrustFusion — Show Reviews from Google Business Profile
  * Plugin URI:        https://reviews.webcitylab.com
  * Description:       Display your Google Business Profile reviews per location on your WordPress site via the TrustFusion relay — no API key needed. Syncs server-side and renders via shortcode.
- * Version:           2.0.6
+ * Version:           2.0.9
  * Requires at least: 5.6
  * Requires PHP:      7.4
  * Author:            Forkan Hossain
@@ -33,19 +33,50 @@ require_once TRUSTFUSION_PATH . 'includes/class-trustfusion-shortcode.php';
 require_once TRUSTFUSION_PATH . 'includes/class-trustfusion-cron.php';
 
 register_activation_hook(__FILE__, function () {
-    TrustFusion_Activator::activate();
+    TrustFusion_Free_Activator::activate();
 });
-if (class_exists('TrustFusion_Deactivator')) {
+if (class_exists('TrustFusion_Free_Deactivator')) {
     register_deactivation_hook(__FILE__, function () {
-        TrustFusion_Deactivator::deactivate();
+        TrustFusion_Free_Deactivator::deactivate();
     });
 }
 
 // Upgrades existing installs to the latest DB schema; no-ops if nothing changed.
-add_action('plugins_loaded', ['TrustFusion_Activator', 'maybe_upgrade_schema']);
+add_action('plugins_loaded', ['TrustFusion_Free_Activator', 'maybe_upgrade_schema']);
 
-add_action('init', ['TrustFusion_Shortcode', 'register']);
-add_action('plugins_loaded', ['TrustFusion_Cron', 'register']);
+add_action('init', ['TrustFusion_Free_Shortcode', 'register']);
+add_action('plugins_loaded', ['TrustFusion_Free_Cron', 'register']);
+
+/**
+ * Running Free alongside TrustFusion Pro on the same site isn't supported —
+ * Pro is a full standalone superset, not an add-on, so there's nothing Free
+ * contributes once Pro is active. Pro always wins: if both are active, Free
+ * deactivates itself and leaves a notice explaining why, rather than the two
+ * silently fighting over the same admin menu, options, and DB tables.
+ */
+add_action('admin_init', function () {
+    if (!function_exists('is_plugin_active')) {
+        require_once ABSPATH . 'wp-admin/includes/plugin.php';
+    }
+    if (!is_plugin_active('trustfusion-pro/trustfusion.php')) {
+        return;
+    }
+    deactivate_plugins(plugin_basename(__FILE__));
+    set_transient('trustfusion_free_auto_deactivated', 1, MINUTE_IN_SECONDS);
+    unset($_GET['activate']); // suppress WP's own "Plugin activated" notice on this request
+});
+
+add_action('admin_notices', function () {
+    if (!get_transient('trustfusion_free_auto_deactivated')) {
+        return;
+    }
+    delete_transient('trustfusion_free_auto_deactivated');
+    ?>
+    <div class="notice notice-warning is-dismissible">
+        <p><?php esc_html_e('TrustFusion (Free) was automatically deactivated because TrustFusion Pro is already active on this site — the two aren\'t meant to run together. Your connected businesses and reviews are untouched; manage them from TrustFusion Pro\'s "My Businesses" page instead.', 'trustfusion'); ?></p>
+    </div>
+    <?php
+});
 
 /**
  * Admin assets — TrustFusion pages, plus plugins.php (delete-confirmation dialog).
@@ -176,7 +207,7 @@ add_action('wp_ajax_trustfusion_toggle_hidden_review', function (): void {
     $avg_rating = 0;
     $count      = 0;
     if ($place_id) {
-        $repo  = new TrustFusion_Repository();
+        $repo  = new TrustFusion_Free_Repository();
         $stats = $repo->get_visible_review_stats($place_id, $hidden);
         $avg_rating = $stats['avg_rating'];
         $count      = $stats['count'];
@@ -207,7 +238,7 @@ add_action('wp_ajax_trustfusion_search_places', function (): void {
         wp_send_json_error('Empty query.');
     }
 
-    $api = new TrustFusion_API_Client();
+    $api = new TrustFusion_Free_API_Client();
 
     if ($api_key) {
         $result = $api->places_text_search($q, $api_key);
@@ -245,7 +276,7 @@ add_action('wp_ajax_trustfusion_connect_place', function (): void {
         wp_send_json_error(['message' => __('No business selected.', 'trustfusion')]);
     }
 
-    $repo = new TrustFusion_Repository();
+    $repo = new TrustFusion_Free_Repository();
 
     $repo->upsert_profile([
         'place_id'           => $place_id,
@@ -264,8 +295,8 @@ add_action('wp_ajax_trustfusion_connect_place', function (): void {
     // @ — some hosts disable set_time_limit(); this fetch can be slow on scrape fallback.
     // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged
     @set_time_limit(120);
-    $api = new TrustFusion_API_Client();
-    $cap = TrustFusion_API_Client::REQUEST_CAP;
+    $api = new TrustFusion_Free_API_Client();
+    $cap = TrustFusion_Free_API_Client::REQUEST_CAP;
 
     $res = $api_key
         ? $api->maps_fetch_all($place_id, $api_key, $cap)

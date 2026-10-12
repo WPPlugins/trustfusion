@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-class TrustFusion_Activator
+class TrustFusion_Free_Activator
 {
 
     /**
@@ -20,23 +20,18 @@ class TrustFusion_Activator
     {
         self::create_tables();
 
-        // Schedule weekly cron (fallback to 'weekly' or 'daily' if custom not registered yet)
-        if (!wp_next_scheduled('trustfusion_cron_sync')) {
-            $recurrence = 'weekly';
-            $schedules = wp_get_schedules();
-            if (!isset($schedules[$recurrence])) {
-                $recurrence = 'daily';
-            }
-            wp_schedule_event(time() + HOUR_IN_SECONDS, $recurrence, 'trustfusion_cron_sync');
-        }
+        // No recurring background sync is scheduled here — the Free plugin
+        // only ever calls the API once at connect-time (admin-add-new.php)
+        // and once more here on activation/reactivation (reconcile_now()
+        // below). See TrustFusion_Free_Cron's class docblock.
 
         // A fresh install or reactivation may land on a site whose tables
         // already hold older review data — re-sync every connected business
         // via the relay right away so it reflects current data immediately,
         // rather than waiting on the throttled weekly cron/manual sync.
-        // See TrustFusion_Cron::reconcile_now().
-        if (class_exists('TrustFusion_Cron') && method_exists('TrustFusion_Cron', 'reconcile_now')) {
-            TrustFusion_Cron::reconcile_now();
+        // See TrustFusion_Free_Cron::reconcile_now().
+        if (class_exists('TrustFusion_Free_Cron') && method_exists('TrustFusion_Free_Cron', 'reconcile_now')) {
+            TrustFusion_Free_Cron::reconcile_now();
         }
     }
 

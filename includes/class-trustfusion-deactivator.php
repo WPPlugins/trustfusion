@@ -12,7 +12,7 @@ if (!defined('ABSPATH')) {
     exit; // Prevent direct access.
 }
 
-class TrustFusion_Deactivator
+class TrustFusion_Free_Deactivator
 {
 
     /**

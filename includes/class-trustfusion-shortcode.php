@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-class TrustFusion_Shortcode
+class TrustFusion_Free_Shortcode
 {
     /**
      * Safety ceiling for the shortcode's `limit` attribute — guards against a
@@ -14,13 +14,13 @@ class TrustFusion_Shortcode
     const MAX_DISPLAY_LIMIT = 500;
 
     /**
-     * Minimum time between manual "Sync Reviews Now" clicks per business, to
-     * keep shared relay API usage sustainable across installs using it. Only
-     * applies when the site has no Google API key of its own (i.e. syncing
-     * via the TrustFusion relay) — matches the automatic background sync
-     * cadence. A site with its own API key syncs on its own Google quota, so
-     * manual sync is unrestricted for it (see admin-overview.php's sync
-     * handler).
+     * Minimum time between manual "Sync Reviews Now" clicks per business —
+     * the only API call the Free plugin ever makes beyond the one-off
+     * connect-time fetch (there's no background/automatic sync at all on
+     * Free, by design). Matches the relay's own once-a-month-per-IP cache
+     * (see TFLSS_API::handle_places_reviews() in tf-license-server), so this
+     * is belt-and-suspenders on the client side rather than the thing
+     * actually protecting shared relay usage.
      */
     const MANUAL_SYNC_COOLDOWN = 30 * DAY_IN_SECONDS;
 
@@ -53,7 +53,7 @@ class TrustFusion_Shortcode
 
     /**
      * [trustfusion_reviews layout="grid|list" limit="10" place_id="..."]
-     * - Reads from DB only (TrustFusion_Repository)
+     * - Reads from DB only (TrustFusion_Free_Repository)
      * - Uses templates/templates: review-grid.php, review-list.php
      */
     public static function render($atts): string
@@ -76,10 +76,10 @@ class TrustFusion_Shortcode
         global $wpdb;
         $profiles_table = defined('TRUSTFUSION_TABLE_PROFILES') ? TRUSTFUSION_TABLE_PROFILES : $wpdb->prefix . 'trustfusion_profiles';
 
-        if (!class_exists('TrustFusion_Repository')) {
+        if (!class_exists('TrustFusion_Free_Repository')) {
             return '<div class="tf-notice">Repository not available.</div>';
         }
-        $repo = new TrustFusion_Repository();
+        $repo = new TrustFusion_Free_Repository();
 
         // Multi-location merged mode: ids="1,2,3"
         $ids_raw       = sanitize_text_field($atts['ids']);

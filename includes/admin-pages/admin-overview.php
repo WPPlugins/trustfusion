@@ -10,12 +10,11 @@ if (!current_user_can('manage_options')) {
 require_once TRUSTFUSION_PATH . 'includes/class-trustfusion-repository.php';
 require_once TRUSTFUSION_PATH . 'includes/class-trustfusion-api-client.php';
 
-$repo    = new TrustFusion_Repository();
+$repo    = new TrustFusion_Free_Repository();
 $api_key = trim((string) get_option('trustfusion_places_api_key', ''));
-$cap     = TrustFusion_API_Client::REQUEST_CAP;
+$cap     = TrustFusion_Free_API_Client::REQUEST_CAP;
 
 $msg      = sanitize_key($_GET['tf_msg'] ?? '');
-$msg_pid  = isset($_GET['pid']) ? sanitize_text_field(wp_unslash($_GET['pid'])) : '';
 $sync_err = '';
 
 /* ── Per-business Disconnect ──────────────────────────────────────────────── */
@@ -33,6 +32,13 @@ if (isset($_POST['trustfusion_disconnect_place']) && check_admin_referer('trustf
 }
 
 /* ── Per-business Sync ───────────────────────────────────────────────────── */
+// The ONLY other time the Free plugin ever calls the API besides the one-off
+// connect-time fetch and the one-off reactivation reconcile — there's still
+// no background/automatic sync at all. Rate-limited to once a month per
+// business so it can't be used to repeatedly hit the relay; that cadence is
+// really just a client-side mirror of the relay's own once-a-month-per-IP
+// cache (see TFLSS_API::handle_places_reviews()), which is what actually
+// protects shared relay usage.
 if (isset($_POST['trustfusion_sync_place']) && check_admin_referer('trustfusion_sync_now')) {
     $pid       = sanitize_text_field(wp_unslash($_POST['trustfusion_place_id'] ?? ''));
     $msg_type  = 'sync_error';
@@ -41,18 +47,15 @@ if (isset($_POST['trustfusion_sync_place']) && check_admin_referer('trustfusion_
     if ($pid) {
         $prof = $repo->get_profile($pid);
 
-        // Throttled only when syncing via the relay (no own API key) — see
-        // TrustFusion_Shortcode::MANUAL_SYNC_COOLDOWN. Checked before calling
-        // the API so a throttled click never actually fetches.
         $last_sync = $prof['last_sync'] ?? null;
         $wait_left = ($last_sync && !$api_key)
-            ? TrustFusion_Shortcode::MANUAL_SYNC_COOLDOWN - (current_time('timestamp') - strtotime($last_sync))
+            ? TrustFusion_Free_Shortcode::MANUAL_SYNC_COOLDOWN - (current_time('timestamp') - strtotime($last_sync))
             : 0;
 
         if ($wait_left > 0) {
             $msg_type = 'sync_cooldown';
         } else {
-            $api = new TrustFusion_API_Client();
+            $api = new TrustFusion_Free_API_Client();
             $res = $api_key
                 ? $api->maps_fetch_all($pid, $api_key, $cap)
                 : $api->relay_fetch_all($pid, $cap);
@@ -71,7 +74,7 @@ if (isset($_POST['trustfusion_sync_place']) && check_admin_referer('trustfusion_
                     }
                 }
                 // Only prune when we're confident we fetched the FULL set (never on a partial fetch).
-                if (!empty($upserted_ids) && TrustFusion_API_Client::is_complete_source($res['source'] ?? '')) {
+                if (!empty($upserted_ids) && TrustFusion_Free_API_Client::is_complete_source($res['source'] ?? '')) {
                     $repo->delete_stale_reviews($pid, $upserted_ids);
                 }
                 $update = [
@@ -147,7 +150,7 @@ $profiles = $repo->get_all_profiles(true);
     <p><?php
         printf(
             /* translators: %s: URL to the TrustFusion settings page. */
-            wp_kses(__('<strong>Using TrustFusion Relay</strong> to sync reviews &mdash; no API key needed. Optionally add your own <a href="%s">Google Maps API key</a> for direct access.', 'trustfusion'), ['a' => ['href' => []], 'strong' => []]),
+            wp_kses(__('<strong>Using TrustFusion Relay</strong> to fetch reviews &mdash; no API key needed. Optionally add your own <a href="%s">Google Maps API key</a> for direct access.', 'trustfusion'), ['a' => ['href' => []], 'strong' => []]),
             esc_url(admin_url('admin.php?page=trustfusion_settings'))
         );
     ?></p>
@@ -188,7 +191,6 @@ foreach ($profiles as $p):
         ? '[trustfusion_reviews id="' . $db_id . '" layout="grid"]'
         : '[trustfusion_reviews place_id="' . esc_attr($pid) . '" layout="grid"]';
     $sc_field_id  = 'tf_sc_' . esc_attr($db_id ?: md5($pid));
-    $is_syncing   = ($msg === 'synced' || $msg === 'sync_error') && $msg_pid === $pid;
 ?>
 <div style="background:#fff;border:1.5px solid <?php echo $last_error ? '#fca5a5' : '#e5e7eb'; ?>;border-radius:12px;padding:0;overflow:hidden">
 

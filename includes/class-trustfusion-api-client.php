@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-class TrustFusion_API_Client
+class TrustFusion_Free_API_Client
 {
     /**
      * Sanity ceiling for a single fetch/store batch — a technical guard
