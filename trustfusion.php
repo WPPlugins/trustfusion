@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       TrustFusion — Show Reviews from Google Business Profile
  * Plugin URI:        https://reviews.webcitylab.com
- * Description:       Display your Google Business Profile reviews per location on your WordPress site via the TrustFusion relay — no API key needed. Syncs server-side and renders via shortcode.
- * Version:           2.0.9
+ * Description:       Show Google reviews on WordPress with grid, list, carousel and slider layouts, JSON-LD review schema and multi-location support. No API key needed.
+ * Version:           2.1.0
  * Requires at least: 5.6
  * Requires PHP:      7.4
  * Author:            Forkan Hossain
@@ -90,6 +90,7 @@ add_action('admin_enqueue_scripts', function (string $hook): void {
     }
 
     if ($on_trustfusion) {
+        wp_enqueue_media();
         wp_enqueue_style('trustfusion-admin', TRUSTFUSION_URL . 'assets/css/admin-style.css', [], TRUSTFUSION_VERSION);
     }
 
@@ -110,9 +111,36 @@ add_action('admin_enqueue_scripts', function (string $hook): void {
             'requestTimedOut' => __('Request timed out. Please try again.', 'trustfusion'),
             'enterPlaceId'    => __('Please enter a Place ID.', 'trustfusion'),
             'connect'         => __('Connect', 'trustfusion'),
+            'chooseLogo'      => __('Choose business logo', 'trustfusion'),
+            'useLogo'         => __('Use as logo', 'trustfusion'),
             'checkPlaceId'    => __('Connection failed. Check the Place ID and try again.', 'trustfusion'),
         ],
     ]);
+});
+
+/**
+ * Save a business logo (Overview page). Runs on admin_init, before the admin
+ * header is printed, so the redirect afterwards doesn't hit "headers already sent".
+ */
+add_action('admin_init', function (): void {
+    if (!isset($_POST['trustfusion_save_logo']) || !current_user_can('manage_options')) {
+        return;
+    }
+    check_admin_referer('trustfusion_save_logo');
+
+    $pid   = sanitize_text_field(wp_unslash($_POST['trustfusion_place_id'] ?? ''));
+    $att   = absint($_POST['trustfusion_logo_id'] ?? 0);
+    $logos = (array) get_option('trustfusion_business_logos', []);
+    if ($pid) {
+        if ($att && wp_attachment_is_image($att)) {
+            $logos[$pid] = $att;
+        } else {
+            unset($logos[$pid]);
+        }
+        update_option('trustfusion_business_logos', $logos, false);
+    }
+    wp_safe_redirect(admin_url('admin.php?page=trustfusion_overview'));
+    exit;
 });
 
 /**

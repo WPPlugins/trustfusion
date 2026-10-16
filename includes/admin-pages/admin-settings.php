@@ -31,7 +31,7 @@ if (
     $values['trustfusion_profile_enabled'] = !empty($_POST['trustfusion_profile_enabled']) ? 1 : 0;
 
     $posted_layout         = isset($_POST['trustfusion_default_layout']) ? sanitize_text_field(wp_unslash($_POST['trustfusion_default_layout'])) : '';
-    $chosen_layout         = in_array($posted_layout, ['grid', 'list', 'carousel'], true)
+    $chosen_layout         = in_array($posted_layout, array_keys(trustfusion_layout_options()), true)
         ? $posted_layout
         : 'grid';
     $values['trustfusion_default_layout'] = $chosen_layout;
@@ -70,11 +70,11 @@ if (
                 <th scope="row"><?php esc_html_e('Default Layout', 'trustfusion'); ?></th>
                 <td>
                     <select name="trustfusion_default_layout">
-                        <option value="grid"     <?php selected($values['trustfusion_default_layout'], 'grid');     ?>><?php esc_html_e('Grid',     'trustfusion'); ?></option>
-                        <option value="list"     <?php selected($values['trustfusion_default_layout'], 'list');     ?>><?php esc_html_e('List',     'trustfusion'); ?></option>
-                        <option value="carousel" <?php selected($values['trustfusion_default_layout'], 'carousel'); ?>><?php esc_html_e('Carousel', 'trustfusion'); ?></option>
+                        <?php foreach (trustfusion_layout_options() as $slug => $opt): ?>
+                            <option value="<?php echo esc_attr($slug); ?>" <?php selected($values['trustfusion_default_layout'], $slug); ?>><?php echo esc_html($opt[0]); ?></option>
+                        <?php endforeach; ?>
                     </select>
-                    <p class="description"><?php esc_html_e('Shortcode can override via layout="grid|list|carousel".', 'trustfusion'); ?></p>
+                    <p class="description"><?php esc_html_e('Each shortcode can use a different layout — pick one in the shortcode builder on the Overview page.', 'trustfusion'); ?></p>
                 </td>
             </tr>
             <tr>

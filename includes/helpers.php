@@ -35,10 +35,14 @@ function trustfusion_sanitize_review(array $review): array
 }
 
 /**
- * Render review text with a "Read more" toggle after 100 words.
+ * Render review text with a "Read more" toggle after 100 words, or — with
+ * $scroll — the full text in a fixed-height box that scrolls vertically.
  */
-function trustfusion_review_text(string $text, int $word_limit = 100): string
+function trustfusion_review_text(string $text, int $word_limit = 100, bool $scroll = false): string
 {
+    if ($scroll) {
+        return '<div class="tf-text tf-inline-text" tabindex="0">' . wp_kses_post(nl2br(esc_html($text))) . '</div>';
+    }
     $text  = wp_kses_post($text);
     $plain = wp_strip_all_tags($text);
     if (str_word_count($plain) <= $word_limit) {
@@ -102,3 +106,45 @@ function trustfusion_purge_page_cache(): void
     do_action('trustfusion_cache_purged');
 }
 add_action('trustfusion_reviews_synced', 'trustfusion_purge_page_cache');
+
+/**
+ * Logo/photo URL for a connected business.
+ *
+ * Google's review sync carries no business logo, so it's chosen per business
+ * on the Overview page (stored as place_id => attachment ID). Falls back to
+ * the site's own logo, then the site icon; '' when none exist.
+ */
+function trustfusion_business_logo_url(string $place_id, int $size = 128): string
+{
+    $logos = (array) get_option('trustfusion_business_logos', []);
+    $id    = (int) ($logos[$place_id] ?? 0);
+    if (!$id) {
+        $id = (int) get_theme_mod('custom_logo');
+    }
+    if ($id) {
+        $url = wp_get_attachment_image_url($id, [$size, $size]);
+        if ($url) {
+            return $url;
+        }
+    }
+    return (string) get_site_icon_url($size);
+}
+
+
+/**
+ * Every layout the shortcode accepts: slug => [label, plain-language description].
+ * Single source of truth for the settings page and the Overview shortcode builder.
+ *
+ * @return array<string,array{0:string,1:string}>
+ */
+function trustfusion_layout_options(): array
+{
+    return [
+        'grid'                        => [__('Grid', 'trustfusion'), __('Review cards in a responsive grid. Long reviews have a "Read more" link.', 'trustfusion')],
+        'grid-scroll-excerpt'         => [__('Grid – Scroll Excerpt', 'trustfusion'), __('Same grid, but each review scrolls inside its card instead of "Read more".', 'trustfusion')],
+        'list'                        => [__('List', 'trustfusion'), __('One review per row, stacked. Long reviews have a "Read more" link.', 'trustfusion')],
+        'list-scroll-excerpt'         => [__('List – Scroll Excerpt', 'trustfusion'), __('Same list, but each review scrolls inside its row instead of "Read more".', 'trustfusion')],
+        'carousel'                    => [__('Carousel', 'trustfusion'), __('Full-width slider with a business header on top. Drag or use the arrows. Reviews scroll inside each card.', 'trustfusion')],
+        'carousel-inline-option-main' => [__('Carousel – Inline', 'trustfusion'), __('Slider with the business logo, rating and review button to the left of the cards.', 'trustfusion')],
+    ];
+}

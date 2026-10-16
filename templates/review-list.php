@@ -7,6 +7,7 @@ if (!defined('ABSPATH')) {
 /** @var string $place   */
 /** @var string $layout  */
 /** @var int    $limit   */
+/** @var bool   $tf_scroll_excerpt  Set by the *-scroll-excerpt wrapper templates: scrolling text instead of "Read more" */
 
 // Only ever include()d from TrustFusion_Free_Shortcode::render() — locals aren't reachable elsewhere, so PrefixAllGlobals doesn't apply.
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
@@ -38,7 +39,7 @@ if (!empty($schema_rating) && !empty($schema_count)):
     echo '<script type="application/ld+json">' . wp_json_encode($schema, JSON_UNESCAPED_UNICODE) . '</script>' . "\n";
 endif;
 ?>
-<div class="tf-wrap tf-layout-list">
+<div class="tf-wrap tf-layout-list<?php echo !empty($tf_scroll_excerpt) ? ' tf-scroll-excerpt' : ''; ?>">
     <?php if ($profile):
         $_pid       = $profile['place_id'] ?? $place ?? '';
         $_write_url = $_pid ? 'https://search.google.com/local/writereview?placeid=' . rawurlencode($_pid) : '';
@@ -110,7 +111,7 @@ endif;
                         <?php endif; ?>
                     </div>
 
-                    <?php if (!empty($r['text'])): echo trustfusion_review_text($r['text']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- trustfusion_review_text() runs the text through wp_kses_post()/esc_html() internally, see includes/helpers.php.
+                    <?php if (!empty($r['text'])): echo trustfusion_review_text($r['text'], 100, !empty($tf_scroll_excerpt)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- trustfusion_review_text() runs the text through wp_kses_post()/esc_html() internally, see includes/helpers.php.
                     endif; ?>
                     <?php if (current_user_can('manage_options') && !empty($r['review_id'])): ?>
                         <button class="tf-hide-btn"

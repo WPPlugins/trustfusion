@@ -11,6 +11,7 @@ require_once TRUSTFUSION_PATH . 'includes/class-trustfusion-repository.php';
 require_once TRUSTFUSION_PATH . 'includes/class-trustfusion-api-client.php';
 
 $repo    = new TrustFusion_Free_Repository();
+$layout_options = trustfusion_layout_options();
 $api_key = trim((string) get_option('trustfusion_places_api_key', ''));
 $cap     = TrustFusion_Free_API_Client::REQUEST_CAP;
 
@@ -187,16 +188,28 @@ foreach ($profiles as $p):
     // No explicit `limit` attribute — the shortcode's own default applies;
     // how many reviews actually exist to show is decided by what got synced
     // (see class-trustfusion-api-client.php), not by anything set here.
-    $shortcode    = $db_id
-        ? '[trustfusion_reviews id="' . $db_id . '" layout="grid"]'
-        : '[trustfusion_reviews place_id="' . esc_attr($pid) . '" layout="grid"]';
+    $sc_target    = $db_id ? 'id="' . $db_id . '"' : 'place_id="' . esc_attr($pid) . '"';
+    $sc_layout    = (string) get_option('trustfusion_default_layout', 'grid');
+    if (!isset($layout_options[$sc_layout])) {
+        $sc_layout = 'grid';
+    }
+    $shortcode    = '[trustfusion_reviews ' . $sc_target . ' layout="' . $sc_layout . '" limit="10"]';
     $sc_field_id  = 'tf_sc_' . esc_attr($db_id ?: md5($pid));
 ?>
 <div style="background:#fff;border:1.5px solid <?php echo $last_error ? '#fca5a5' : '#e5e7eb'; ?>;border-radius:12px;padding:0;overflow:hidden">
 
     <!-- Business header -->
     <div style="padding:18px 22px 14px;display:flex;align-items:flex-start;gap:14px">
-        <div style="width:44px;height:44px;border-radius:10px;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">🏢</div>
+        <?php
+        $saved_logos = (array) get_option('trustfusion_business_logos', []);
+        $logo_id     = (int) ($saved_logos[$pid] ?? 0);
+        $logo_thumb  = $logo_id ? wp_get_attachment_image_url($logo_id, [88, 88]) : '';
+        ?>
+        <?php if ($logo_thumb): ?>
+            <img src="<?php echo esc_url($logo_thumb); ?>" alt="" style="width:44px;height:44px;border-radius:10px;object-fit:cover;flex-shrink:0">
+        <?php else: ?>
+            <div style="width:44px;height:44px;border-radius:10px;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">🏢</div>
+        <?php endif; ?>
         <div style="flex:1;min-width:0">
             <div style="font-size:16px;font-weight:700;color:#111827;margin-bottom:3px"><?php echo esc_html($bname); ?></div>
             <?php if ($addr): ?><div style="font-size:13px;color:#6b7280;margin-bottom:4px"><?php echo esc_html($addr); ?></div><?php endif; ?>
@@ -221,15 +234,32 @@ foreach ($profiles as $p):
     </div>
     <?php endif; ?>
 
-    <!-- Shortcode row -->
-    <div style="padding:0 22px 14px;display:flex;align-items:center;gap:8px">
-        <span style="font-size:12px;color:#6b7280;flex-shrink:0"><?php esc_html_e('Shortcode:', 'trustfusion'); ?></span>
-        <input type="text" id="<?php echo esc_attr($sc_field_id); ?>"
-               class="regular-text"
-               style="flex:1;font-family:monospace;font-size:12px;max-width:460px"
-               value="<?php echo esc_attr($shortcode); ?>" readonly>
-        <button type="button" class="button tf-copy-sc" data-target="<?php echo esc_attr($sc_field_id); ?>"
-                style="flex-shrink:0"><?php esc_html_e('Copy', 'trustfusion'); ?></button>
+    <!-- Shortcode builder -->
+    <div class="tf-sc-builder" data-target-attr="<?php echo esc_attr($sc_target); ?>" data-input="<?php echo esc_attr($sc_field_id); ?>" style="padding:0 22px 14px">
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:8px">
+            <label style="font-size:12px;color:#6b7280">
+                <?php esc_html_e('Layout', 'trustfusion'); ?>
+                <select class="tf-sc-layout" style="margin-left:6px">
+                    <?php foreach ($layout_options as $slug => $opt): ?>
+                        <option value="<?php echo esc_attr($slug); ?>" data-desc="<?php echo esc_attr($opt[1]); ?>" <?php selected($sc_layout, $slug); ?>><?php echo esc_html($opt[0]); ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <label style="font-size:12px;color:#6b7280">
+                <?php esc_html_e('Reviews to show', 'trustfusion'); ?>
+                <input type="number" class="tf-sc-limit small-text" min="1" max="500" value="10" style="margin-left:6px">
+            </label>
+        </div>
+        <p class="tf-sc-desc" style="margin:0 0 8px;font-size:12px;color:#6b7280"><?php echo esc_html($layout_options[$sc_layout][1]); ?></p>
+        <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:12px;color:#6b7280;flex-shrink:0"><?php esc_html_e('Shortcode:', 'trustfusion'); ?></span>
+            <input type="text" id="<?php echo esc_attr($sc_field_id); ?>"
+                   class="regular-text"
+                   style="flex:1;font-family:monospace;font-size:12px;max-width:460px"
+                   value="<?php echo esc_attr($shortcode); ?>" readonly>
+            <button type="button" class="button tf-copy-sc" data-target="<?php echo esc_attr($sc_field_id); ?>"
+                    style="flex-shrink:0"><?php esc_html_e('Copy', 'trustfusion'); ?></button>
+        </div>
     </div>
 
     <!-- Action buttons -->
@@ -240,6 +270,15 @@ foreach ($profiles as $p):
             <button type="submit" name="trustfusion_sync_place" value="1" class="button">
                 &#8635; <?php esc_html_e('Sync Reviews Now', 'trustfusion'); ?>
             </button>
+        </form>
+        <form method="post" style="margin:0" class="tf-logo-form">
+            <?php wp_nonce_field('trustfusion_save_logo'); ?>
+            <input type="hidden" name="trustfusion_place_id" value="<?php echo esc_attr($pid); ?>">
+            <input type="hidden" name="trustfusion_logo_id" class="tf-logo-id" value="<?php echo esc_attr($logo_id); ?>">
+            <button type="button" class="button tf-logo-pick"><?php echo $logo_id ? esc_html__('Change Logo', 'trustfusion') : esc_html__('Set Logo', 'trustfusion'); ?></button>
+            <?php if ($logo_id): ?>
+                <button type="submit" name="trustfusion_save_logo" value="1" class="button tf-logo-remove" onclick="this.form.querySelector('.tf-logo-id').value=''"><?php esc_html_e('Remove Logo', 'trustfusion'); ?></button>
+            <?php endif; ?>
         </form>
         <form method="post" style="margin:0"
               onsubmit="return confirm('<?php echo esc_js(__('Disconnect this business? Reviews will be kept in the database.', 'trustfusion')); ?>')">

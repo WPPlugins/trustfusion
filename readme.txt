@@ -1,58 +1,129 @@
 === TrustFusion — Show Reviews from Google Business Profile ===
 Contributors: forkanhossain
 Donate link: https://wise.com/pay/me/mdforkanh
-Tags: google reviews, reviews, schema, business profile, google business
+Tags: google reviews, reviews slider, google business profile, review widget, testimonials
 Requires at least: 5.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.0.9
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Display your Google Business Profile reviews on your WordPress site, synced server-side, with SEO-friendly JSON-LD schema markup.
+Show Google reviews on your site with grid, list, carousel & slider layouts, review schema markup and multi-location support. No API key needed.
 
 == Description ==
 
-**TrustFusion** connects to your Google Business Profile and displays your Google reviews per business on your site via a simple shortcode. Reviews are fetched and stored server-side (not loaded live from Google on every page view), which keeps pages fast and lets reviews contribute to your site's SEO through JSON-LD schema markup.
+**TrustFusion is a free Google reviews plugin for WordPress.** Connect your Google Business Profile, choose a layout, copy the shortcode, and display your Google reviews and star rating on any page. No Google API key and no coding required.
 
-### Key Features
-* Connect a Google Business Profile via the TrustFusion relay — no Google API key required.
-* Grid, list, and carousel display layouts.
-* Multi-location support: connect and display reviews from more than one business, individually or merged into a single feed.
-* Hide/show individual reviews from the admin without deleting them.
-* JSON-LD `AggregateRating` schema markup, using the business's real Google rating and review count.
-* Reviews are fetched when you connect a business, when you reactivate the plugin, or by clicking "Sync Reviews Now" (up to once a month per business) — there's no ongoing background sync on the Free plan. [TrustFusion Pro](https://reviews.webcitylab.com/) adds weekly automatic syncing plus unlimited manual sync.
-* Shortcode: `[trustfusion_reviews]` (supports `id`, `place_id`, `ids`, `layout`, and `limit` attributes).
+Reviews are stored on your own server instead of being loaded from Google on every page view, so pages stay fast. TrustFusion also adds **JSON-LD `AggregateRating` schema markup** using your business's real Google rating and review count, which can help your listing qualify for star ratings in search results.
+
+= Video guide =
+
+Watch how to connect your business, choose a layout and add the shortcode to a page:
+
+https://youtu.be/47akSQqBohU
+
+= Google review layouts =
+
+Use a different layout in every shortcode:
+
+* **Grid** — responsive review cards, with "Read more" on long reviews.
+* **Grid – Scroll Excerpt** — the same grid, with each review scrolling inside its card.
+* **List** — one review per row, with "Read more" on long reviews.
+* **List – Scroll Excerpt** — the same list, with scrolling review text.
+* **Carousel** — a full-width review slider with your business header, arrows, dots and auto-play. Drag with the mouse or swipe on touch screens.
+* **Carousel – Inline** — a slider with your business logo, star rating and "review us on Google" button on the left, and scrollable review cards on the right.
+
+= Features =
+
+* Connect a Google Business Profile through the built-in relay, with no Google API key. You can add your own Google Maps/Places API key for direct access.
+* **Shortcode builder** on the Overview page: choose a layout and the number of reviews, then copy the finished shortcode.
+* **Business logo** — pick one per business from the Media Library. It falls back to your site logo, then your site icon.
+* **Multi-location support** — show each business separately or merge several into one review feed.
+* **Hide or show individual reviews** without deleting them.
+* **Lightweight** — CSS and JavaScript load only on pages that use the shortcode (default setting).
+* Works with any theme and any editor that supports shortcodes.
+* Reviews are fetched when you connect a business, when you reactivate the plugin, or when you click "Sync Reviews Now" (up to once a month per business). The Free plan has no background sync. [TrustFusion Pro](https://reviews.webcitylab.com/) adds weekly automatic syncing and unlimited manual sync.
+
+= Shortcode examples =
+
+Default layout: `[trustfusion_reviews]`
+
+Carousel: `[trustfusion_reviews id="1" layout="carousel" limit="10"]`
+
+Carousel with business logo: `[trustfusion_reviews id="1" layout="carousel-inline-option-main"]`
+
+Grid or list with scrolling reviews: `[trustfusion_reviews id="1" layout="grid-scroll-excerpt"]` or `[trustfusion_reviews id="1" layout="list-scroll-excerpt"]`
+
+Several locations in one feed: `[trustfusion_reviews ids="1,2,3"]`
+
+Attributes: `id`, `place_id`, `ids`, `layout`, `limit`. Layouts: `grid`, `grid-scroll-excerpt`, `list`, `list-scroll-excerpt`, `carousel`, `carousel-inline-option-main`.
 
 [TrustFusion Pro](https://reviews.webcitylab.com/) is a separate plugin, sold directly at reviews.webcitylab.com (not listed on or distributed through WordPress.org), with official Google OAuth connect and a higher review-sync ceiling for licensed sites.
 
 == Installation ==
 
-1. Upload the plugin folder to `/wp-content/plugins/`.
-2. Activate the plugin via the 'Plugins' menu in WordPress.
-3. Go to **TrustFusion → Add New** in the WordPress admin menu and connect your Google Business Profile.
-4. Use the `[trustfusion_reviews]` shortcode (generated automatically for you on the TrustFusion overview page) to display reviews.
+1. Upload the plugin folder to `/wp-content/plugins/`, or search for "TrustFusion" under **Plugins → Add New**.
+2. Activate the plugin.
+3. Go to **TrustFusion → Add New** and connect your Google Business Profile.
+4. Open **TrustFusion → Overview**, choose a **Layout** and the number of reviews, then click **Copy**.
+5. Paste the shortcode into a page, post or widget. In the block editor, use a **Shortcode** block.
+6. Optional: click **Set Logo** on the Overview page to show your business logo in the carousel layouts.
 
 == Frequently Asked Questions ==
 
-= How often does the plugin sync reviews? =
-Automatic sync runs about once a month via WP-Cron, to keep unattended Google API usage sustainable. The manual "Sync Reviews Now" button follows the same once-a-month cadence when syncing via the built-in TrustFusion relay. If you add your own Google Maps/Places API key in Settings, manual sync works immediately, anytime — since it then runs on your own Google quota instead of the shared relay.
+= How do I show Google reviews on my WordPress site? =
+Connect your Google Business Profile under **TrustFusion → Add New**, choose a layout in the shortcode builder on the **Overview** page, and paste the shortcode into any page or post.
 
 = Do I need a Google API key? =
-No — the built-in TrustFusion relay can fetch reviews without one. You can optionally add your own Google Maps/Places API key in Settings for direct access.
+No. The built-in TrustFusion relay fetches reviews without one. You can optionally add your own Google Maps/Places API key in Settings.
 
-= Can I display reviews from multiple locations? =
-Yes. Connect as many businesses as you like (unlimited) and either show them individually or merge several into one combined feed using the `ids` shortcode attribute.
+= Which layouts are available? =
+Grid, Grid – Scroll Excerpt, List, List – Scroll Excerpt, Carousel and Carousel – Inline.
 
-= Can I hide a specific review? =
-Yes, from the **Manage Reviews** admin page. Hidden reviews are excluded from both the on-page display and the JSON-LD schema rating.
+= What are the Scroll Excerpt layouts? =
+Grid and List shorten long reviews with "Read more". The Scroll Excerpt layouts keep cards the same height and let visitors scroll inside the review to read it in full.
+
+= Can visitors drag or swipe the carousel? =
+Yes. Both carousel layouts support mouse drag, touch swipe, arrows and dots, and auto-advance until the visitor hovers over them.
+
+= How do I add my business logo? =
+Go to **TrustFusion → Overview**, click **Set Logo** and choose an image from the Media Library. Without one, TrustFusion uses your site logo, then your site icon.
+
+= Does it add review schema markup? =
+Yes. It outputs JSON-LD `AggregateRating` markup using your business's real Google rating and review count. Google decides whether to show rich results, so they can't be guaranteed.
+
+= How often are reviews synced? =
+When you connect a business and when you reactivate the plugin. "Sync Reviews Now" refreshes a business up to once a month through the relay. With your own Google Maps/Places API key, manual sync works anytime on your own Google quota.
+
+= How many reviews can I display? =
+The plugin sets no limit of its own. It shows what the relay or your own API key returns, and you can set `limit` in the shortcode. Without a TrustFusion Pro license, the shared relay currently returns up to 10 reviews per business.
+
+= Can I show reviews from multiple locations? =
+Yes. Connect as many businesses as you like and show them separately, or merge several with the `ids` attribute.
+
+= Can I hide a review? =
+Yes, from **Manage Reviews**, or with the "Hide review" button administrators see on the front end. Hidden reviews are excluded from the page and from the schema rating.
+
+= Will it slow down my site? =
+No. Reviews are stored in your database, and the plugin's CSS and JavaScript load only on pages that use the shortcode.
+
+= Does it work with page builders? =
+Yes, wherever shortcodes are supported, including the block editor's Shortcode block.
+
+= Is it free? =
+Yes. TrustFusion Free has no license key. [TrustFusion Pro](https://reviews.webcitylab.com/) is an optional separate plugin with official Google OAuth connect and weekly automatic syncing.
 
 == Screenshots ==
 
-1. My Businesses overview page.
-2. Connect a Google Business Profile.
-3. Frontend display using the grid layout.
-4. Frontend display using the carousel layout.
+1. Carousel – Inline layout with business logo and scrollable review cards.
+2. Full-width Carousel layout.
+3. Grid layout.
+4. Grid – Scroll Excerpt layout.
+5. List layout.
+6. Shortcode builder on the Overview page.
+7. Connect a Google Business Profile.
+8. Overview page with the Set Logo option.
 
 == External services ==
 
@@ -67,6 +138,16 @@ When you connect a business without entering your own Google API key (the defaul
 This service is provided by Web City Lab — [Terms of Service](https://reviews.webcitylab.com/terms-of-service-trustfusion/) — [Privacy Policy](https://reviews.webcitylab.com/privacy-policy-trustfusion/) — [Data Deletion Policy](https://reviews.webcitylab.com/data-deletion-policy-trustfusion/).
 
 == Changelog ==
+
+= 2.1.0 =
+* New: **Carousel – Inline** layout (`layout="carousel-inline-option-main"`) — business logo, star rating, "Based on N reviews" and a "review us on Google" button on the left, with scrollable review cards on the right.
+* New: **Grid – Scroll Excerpt** and **List – Scroll Excerpt** layouts (`grid-scroll-excerpt`, `list-scroll-excerpt`) — full reviews scroll inside the card instead of using "Read more".
+* New: **Shortcode builder** on the Overview page — pick a layout and the number of reviews, see a short description of the layout, and copy the finished shortcode. The Default Layout setting uses the same list.
+* New: **Business logo** — choose a logo per business from the Media Library (TrustFusion → Overview → Set Logo). Used in the carousel layouts; falls back to the site logo, then the site icon.
+* New: **Drag and swipe** navigation on both carousel layouts (mouse drag and touch swipe), alongside arrows and dots.
+* Improved: the Carousel layout now shows full reviews in scrollable cards (no "Read more"), has a smooth slide transition, and uses refreshed, vertically-centred arrow buttons.
+* Improved: consistent, thin rounded scrollbars in Chrome/Edge (no more old-style arrow buttons), and respect for the "reduce motion" accessibility setting.
+* Improved: updated readme, tags and documentation, plus a video setup guide.
 
 = 2.0.9 =
 * Fixed: running TrustFusion Free and TrustFusion Pro active on the same site at once caused a fatal PHP error (both plugins declared identically-named internal classes). Free's internal classes are now uniquely named so this can never collide, regardless of which plugin happens to load first.
@@ -141,6 +222,9 @@ This service is provided by Web City Lab — [Terms of Service](https://reviews.
 * Initial release.
 
 == Upgrade Notice ==
+
+= 2.1.0 =
+Adds the Carousel – Inline layout, scrollable Grid/List layouts, a shortcode builder, per-business logos and drag/swipe carousels. No settings changes required; existing shortcodes keep working.
 
 = 2.0.5 =
 Removed the plugin's own 10-review cap on fetch/store/display — the relay enforces its own limit for unlicensed requests server-side. No settings changes required.

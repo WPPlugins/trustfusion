@@ -112,6 +112,60 @@
             wrap.addEventListener('mouseleave', startTimer);
             startTimer();
 
+            // ── Mouse / touch drag: follow the pointer, then snap to the next or previous page ──
+            var drag = null;
+            var DRAG_START = 6;                       // px before a press becomes a drag
+            function onDown(e) {
+                if (e.pointerType === 'mouse' && e.button !== 0) return;
+                if (e.target.closest('a, button, input, textarea, select')) return;
+                // Leave the review text's own scrollbar alone.
+                var scroller = e.target.closest('.tf-inline-text');
+                if (scroller && e.clientX > scroller.getBoundingClientRect().left + scroller.clientWidth) return;
+                drag = { x: e.clientX, y: e.clientY, base: page * (viewport.offsetWidth + GAP), moved: false, id: e.pointerId };
+            }
+            function onMove(e) {
+                if (!drag || e.pointerId !== drag.id) return;
+                var dx = e.clientX - drag.x;
+                if (!drag.moved) {
+                    if (Math.abs(dx) < DRAG_START) return;
+                    if (Math.abs(e.clientY - drag.y) > Math.abs(dx)) { drag = null; return; } // vertical gesture
+                    drag.moved = true;
+                    stopTimer();
+                    track.style.transition = 'none';
+                    wrap.classList.add('tf-dragging');
+                    if (window.getSelection) window.getSelection().removeAllRanges();
+                    try { viewport.setPointerCapture(e.pointerId); } catch (err) {}
+                }
+                // Rubber-band at the first/last page instead of wrapping around.
+                var max = (pageCount() - 1) * (viewport.offsetWidth + GAP);
+                var pos = drag.base - dx;
+                if (pos < 0) pos = pos / 3;
+                else if (pos > max) pos = max + (pos - max) / 3;
+                track.style.transform = 'translateX(' + (-pos) + 'px)';
+            }
+            function onUp(e) {
+                if (!drag || e.pointerId !== drag.id) return;
+                var d = drag; drag = null;
+                if (!d.moved) return;
+                var dx = e.clientX - d.x;
+                wrap.classList.remove('tf-dragging');
+                track.style.transition = '';
+                var target = page;
+                if (Math.abs(dx) > viewport.offsetWidth * 0.15) target = page + (dx < 0 ? 1 : -1);
+                target = Math.max(0, Math.min(pageCount() - 1, target));
+                goTo(target);
+                startTimer();
+                // A drag shouldn't also count as a click on whatever is under the pointer.
+                var swallow = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
+                viewport.addEventListener('click', swallow, { capture: true, once: true });
+                setTimeout(function () { viewport.removeEventListener('click', swallow, true); }, 0);
+            }
+            viewport.addEventListener('pointerdown', onDown);
+            viewport.addEventListener('pointermove', onMove);
+            viewport.addEventListener('pointerup', onUp);
+            viewport.addEventListener('pointercancel', onUp);
+            viewport.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
             var resizeTO;
             window.addEventListener('resize', function () {
                 clearTimeout(resizeTO);

@@ -64,11 +64,12 @@ class TrustFusion_Free_Shortcode
             'id'       => 0,        // DB profile id  e.g. id="1"
             'place_id' => '',       // raw place_id   e.g. place_id="ChIJ..."
             'ids'      => '',       // merged multi-location e.g. ids="1,2,3"
+            'photo'    => '',       // company photo URL for layout="carousel-inline-option-main"
         ];
         $atts = shortcode_atts($defaults, $atts, 'trustfusion_reviews');
 
         $requested_layout = sanitize_key($atts['layout']);
-        $layout = in_array($requested_layout, ['grid', 'list', 'carousel'], true) ? $requested_layout : 'grid';
+        $layout = in_array($requested_layout, array_keys(trustfusion_layout_options()), true) ? $requested_layout : 'grid';
 
         // Clamp to a sane ceiling — see MAX_DISPLAY_LIMIT docblock above.
         $limit = max(1, min(self::MAX_DISPLAY_LIMIT, (int) $atts['limit']));

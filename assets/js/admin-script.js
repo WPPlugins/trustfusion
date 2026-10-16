@@ -13,6 +13,22 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    /* ── Shortcode builder (Overview): rebuild the shortcode when layout / count change ── */
+    document.querySelectorAll('.tf-sc-builder').forEach(function (box) {
+        const layout = box.querySelector('.tf-sc-layout');
+        const limit  = box.querySelector('.tf-sc-limit');
+        const out    = document.getElementById(box.dataset.input);
+        const desc   = box.querySelector('.tf-sc-desc');
+        function update() {
+            const n = Math.max(1, Math.min(500, parseInt(limit.value, 10) || 10));
+            out.value = '[trustfusion_reviews ' + box.dataset.targetAttr + ' layout="' + layout.value + '" limit="' + n + '"]';
+            const opt = layout.options[layout.selectedIndex];
+            if (desc && opt) desc.textContent = opt.dataset.desc || '';
+        }
+        layout.addEventListener('change', update);
+        limit.addEventListener('input', update);
+    });
+
     /* ── Toggle connection sections on Add New Page ── */
     document.querySelectorAll('.tf-toggle-btn').forEach(button => {
         button.addEventListener('click', function () {
@@ -346,4 +362,23 @@ jQuery(function ($) {
 
     // Allow pressing Enter in the Place ID field to trigger connect
     $('#tf-manual-pid').on('keydown', function(e){ if (e.key === 'Enter') $('#tf-manual-connect').trigger('click'); });
+});
+
+// Overview: pick a business logo from the media library, then save the form.
+jQuery(function ($) {
+    $(document).on('click', '.tf-logo-pick', function () {
+        var $form = $(this).closest('.tf-logo-form');
+        var frame = wp.media({
+            title: trustfusionAdmin.i18n.chooseLogo,
+            button: { text: trustfusionAdmin.i18n.useLogo },
+            library: { type: 'image' },
+            multiple: false
+        });
+        frame.on('select', function () {
+            $form.find('.tf-logo-id').val(frame.state().get('selection').first().id);
+            $('<input type="hidden" name="trustfusion_save_logo" value="1">').appendTo($form);
+            $form.trigger('submit');
+        });
+        frame.open();
+    });
 });
