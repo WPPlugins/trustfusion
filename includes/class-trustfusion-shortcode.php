@@ -64,6 +64,13 @@ class TrustFusion_Free_Shortcode
             'id'       => 0,        // DB profile id  e.g. id="1"
             'place_id' => '',       // raw place_id   e.g. place_id="ChIJ..."
             'ids'      => '',       // merged multi-location e.g. ids="1,2,3"
+            'show_header'        => '',  // yes|no — each falls back to the matching Settings option
+            'show_rating'        => '',
+            'show_address'       => '',
+            'show_view_button'   => '',
+            'show_review_button' => '',
+            'show_date'          => '',
+            'show_powered_by'    => '',
             'photo'    => '',       // company photo URL for layout="carousel-inline-option-main"
         ];
         $atts = shortcode_atts($defaults, $atts, 'trustfusion_reviews');
@@ -185,6 +192,8 @@ class TrustFusion_Free_Shortcode
                 ]);
             }
         }
+
+        $show = trustfusion_resolve_display($atts);
 
         // Render template — multi-location gets its own template
         ob_start();

@@ -25,6 +25,7 @@ function trustfusion_sanitize_review(array $review): array
         'text'              => isset($review['text'])              ? sanitize_textarea_field($review['text'])           : '',
         'relative_time'     => isset($review['relative_time'])     ? sanitize_text_field($review['relative_time'])     : null,
         'profile_photo_url' => isset($review['profile_photo_url']) ? esc_url_raw($review['profile_photo_url'])         : null,
+        'author_url'        => isset($review['author_url'])        ? esc_url_raw($review['author_url'])                : null,
         'created_at'        => isset($review['created_at'])        ? sanitize_text_field($review['created_at'])        : current_time('mysql'),
         'updated_at'        => isset($review['updated_at'])        ? sanitize_text_field($review['updated_at'])        : current_time('mysql'),
     ];
@@ -32,6 +33,51 @@ function trustfusion_sanitize_review(array $review): array
     $out['rating'] = max(0, min(5, $out['rating']));
 
     return $out;
+}
+
+/**
+ * Google Maps page for a business: the stored Google URL, else a place_id link.
+ */
+function trustfusion_place_maps_url($profile, string $place_id = ''): string
+{
+    if (is_array($profile) && !empty($profile['google_url'])) {
+        return (string) $profile['google_url'];
+    }
+    $pid = is_array($profile) && !empty($profile['place_id']) ? (string) $profile['place_id'] : $place_id;
+    return $pid ? 'https://www.google.com/maps/place/?q=place_id:' . rawurlencode($pid) : '';
+}
+
+/**
+ * Google's public reviews page for a business (lists its reviews and lets visitors read them).
+ */
+function trustfusion_place_reviews_url($profile, string $place_id = ''): string
+{
+    $pid = is_array($profile) && !empty($profile['place_id']) ? (string) $profile['place_id'] : $place_id;
+    return $pid ? 'https://search.google.com/local/reviews?placeid=' . rawurlencode($pid) : '';
+}
+
+/**
+ * Wrap a name in a new-tab link when a URL is given; otherwise return it escaped.
+ */
+function trustfusion_linked_name(string $name, string $url): string
+{
+    if ($url === '') {
+        return esc_html($name);
+    }
+    return '<a class="tf-name-link" href="' . esc_url($url) . '" target="_blank" rel="noopener">' . esc_html($name) . '</a>';
+}
+
+/**
+ * Reviewer name linked to their own Google profile, else to the business's Google reviews page.
+ */
+function trustfusion_author_name_html(array $r): string
+{
+    $name = (string) ($r['author_name'] ?? '');
+    if ($name === '') {
+        $name = __('Anonymous', 'trustfusion');
+    }
+    $url = !empty($r['author_url']) ? (string) $r['author_url'] : trustfusion_place_reviews_url(null, (string) ($r['place_id'] ?? ''));
+    return trustfusion_linked_name($name, $url);
 }
 
 /**
@@ -147,4 +193,46 @@ function trustfusion_layout_options(): array
         'carousel'                    => [__('Carousel', 'trustfusion'), __('Full-width slider with a business header on top. Drag or use the arrows. Reviews scroll inside each card.', 'trustfusion')],
         'carousel-inline-option-main' => [__('Carousel – Inline', 'trustfusion'), __('Slider with the business logo, rating and review button to the left of the cards.', 'trustfusion')],
     ];
+}
+
+
+/**
+ * Show/hide switches for the business header and review cards:
+ * key => [label, default]. Each has a global option (trustfusion_show_<key>) and a
+ * shortcode attribute (show_<key>="yes|no") that overrides it.
+ *
+ * @return array<string,array{0:string,1:bool}>
+ */
+function trustfusion_display_options(): array
+{
+    return [
+        'header'        => [__('Business header', 'trustfusion'), true],
+        'rating'        => [__('Rating and review count', 'trustfusion'), true],
+        'address'       => [__('Company address', 'trustfusion'), true],
+        'view_button'   => [__('"View on Google" button', 'trustfusion'), true],
+        'review_button' => [__('"Write a Review" button', 'trustfusion'), true],
+        'date'          => [__('Review date', 'trustfusion'), true],
+        'powered_by'    => [__('"Powered by Google" text', 'trustfusion'), true],
+    ];
+}
+
+/**
+ * Resolve the show/hide switches for one shortcode: attribute first, then the global option.
+ *
+ * @param array $atts Shortcode attributes (show_header, show_rating, …).
+ * @return array<string,bool>
+ */
+function trustfusion_resolve_display(array $atts): array
+{
+    $out = [];
+    foreach (trustfusion_display_options() as $key => $opt) {
+        $out[$key] = (bool) get_option('trustfusion_show_' . $key, $opt[1] ? 1 : 0);
+        $raw = isset($atts['show_' . $key]) ? strtolower(trim((string) $atts['show_' . $key])) : '';
+        if (in_array($raw, ['no', 'false', '0', 'off', 'hide'], true)) {
+            $out[$key] = false;
+        } elseif (in_array($raw, ['yes', 'true', '1', 'on', 'show'], true)) {
+            $out[$key] = true;
+        }
+    }
+    return $out;
 }

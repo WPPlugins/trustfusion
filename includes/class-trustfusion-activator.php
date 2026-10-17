@@ -59,6 +59,7 @@ class TrustFusion_Free_Activator
             text TEXT,
             relative_time VARCHAR(100) DEFAULT NULL,
             profile_photo_url VARCHAR(500) DEFAULT NULL,
+            author_url VARCHAR(500) DEFAULT NULL,
             created_at DATETIME NULL DEFAULT NULL,
             updated_at DATETIME NULL DEFAULT NULL,
             PRIMARY KEY  (id),

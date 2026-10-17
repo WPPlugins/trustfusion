@@ -92,6 +92,7 @@ class TrustFusion_Free_API_Client
             'text'              => $rev['text']               ?? '',
             'relative_time'     => $rev['relative_time']      ?? null,
             'profile_photo_url' => $rev['profile_photo_url'] ?? null,
+            'author_url'        => $rev['author_url']        ?? null,
             'created_at'        => current_time('mysql'),
             'updated_at'        => current_time('mysql'),
         ];

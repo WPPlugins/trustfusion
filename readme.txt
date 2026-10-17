@@ -5,7 +5,7 @@ Tags: google reviews, reviews slider, google business profile, review widget, te
 Requires at least: 5.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.1.0
+Stable tag: 2.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -37,7 +37,8 @@ Use a different layout in every shortcode:
 = Features =
 
 * Connect a Google Business Profile through the built-in relay, with no Google API key. You can add your own Google Maps/Places API key for direct access.
-* **Shortcode builder** on the Overview page: choose a layout and the number of reviews, then copy the finished shortcode.
+* **Shortcode builder** on the Overview page: choose a layout and the number of reviews, tick what to show, then copy the finished shortcode.
+* **Show or hide** the business header, rating, company address, "View on Google" button, "Write a Review" button and review date, globally in Settings or per shortcode.
 * **Business logo** — pick one per business from the Media Library. It falls back to your site logo, then your site icon.
 * **Multi-location support** — show each business separately or merge several into one review feed.
 * **Hide or show individual reviews** without deleting them.
@@ -55,9 +56,11 @@ Carousel with business logo: `[trustfusion_reviews id="1" layout="carousel-inlin
 
 Grid or list with scrolling reviews: `[trustfusion_reviews id="1" layout="grid-scroll-excerpt"]` or `[trustfusion_reviews id="1" layout="list-scroll-excerpt"]`
 
+Hide the address and the buttons: `[trustfusion_reviews id="1" show_address="no" show_view_button="no" show_review_button="no"]`
+
 Several locations in one feed: `[trustfusion_reviews ids="1,2,3"]`
 
-Attributes: `id`, `place_id`, `ids`, `layout`, `limit`. Layouts: `grid`, `grid-scroll-excerpt`, `list`, `list-scroll-excerpt`, `carousel`, `carousel-inline-option-main`.
+Attributes: `id`, `place_id`, `ids`, `layout`, `limit`, `show_header`, `show_rating`, `show_address`, `show_view_button`, `show_review_button`, `show_date` (each `yes` or `no`). Layouts: `grid`, `grid-scroll-excerpt`, `list`, `list-scroll-excerpt`, `carousel`, `carousel-inline-option-main`.
 
 [TrustFusion Pro](https://reviews.webcitylab.com/) is a separate plugin, sold directly at reviews.webcitylab.com (not listed on or distributed through WordPress.org), with official Google OAuth connect and a higher review-sync ceiling for licensed sites.
 
@@ -89,6 +92,9 @@ Yes. Both carousel layouts support mouse drag, touch swipe, arrows and dots, and
 
 = How do I add my business logo? =
 Go to **TrustFusion → Overview**, click **Set Logo** and choose an image from the Media Library. Without one, TrustFusion uses your site logo, then your site icon.
+
+= How do I hide the address, "View on Google" or "Write a Review"? =
+Untick them under **TrustFusion → Settings → Display Options** to change the default everywhere, or untick them in the shortcode builder on the **Overview** page to change one shortcode. You can also add `show_address="no"`, `show_view_button="no"` or `show_review_button="no"` to the shortcode yourself.
 
 = Does it add review schema markup? =
 Yes. It outputs JSON-LD `AggregateRating` markup using your business's real Google rating and review count. Google decides whether to show rich results, so they can't be guaranteed.
@@ -138,6 +144,19 @@ When you connect a business without entering your own Google API key (the defaul
 This service is provided by Web City Lab — [Terms of Service](https://reviews.webcitylab.com/terms-of-service-trustfusion/) — [Privacy Policy](https://reviews.webcitylab.com/privacy-policy-trustfusion/) — [Data Deletion Policy](https://reviews.webcitylab.com/data-deletion-policy-trustfusion/).
 
 == Changelog ==
+
+= 2.1.1 =
+* New: **"Powered by Google" text** can be shown or hidden in the Carousel – Inline layout (TrustFusion → Settings → Display Options, or `show_powered_by="no"` on the shortcode).
+* New: company names and reviewer names are now links. The company name opens the business's Google reviews page; a reviewer's name opens their Google profile (or the business's reviews page when Google doesn't provide one). Reviewer profile links appear after the next review sync.
+* Improved: all layouts now use the same orange star colour, and carousel dots and arrow hover use it too; the active review dot stands out.
+* Improved: the Carousel – Inline layout stays side by side on tablets and large phones, shows one review at a time on tablet and smaller, and only stacks on small phones. Other layouts were tuned for small screens too.
+* Improved: on phones the Carousel – Inline company logo sits beside the name and rating, and the review card uses the full width with the arrows on its edges.
+* Changed: the inline layout button now reads "Review us on".
+* New: **Display Options** — show or hide the business header, rating, company address, "View on Google" button, "Write a Review" button and review date. Set the defaults under TrustFusion → Settings, or override them per shortcode (`show_address="no"` and so on) with the shortcode builder.
+* Fixed: reviewer photo, name, date and star rating are now consistently aligned in every layout, even when the theme restyles headings, links or spacing, and in narrow cards.
+* Fixed: carousels showed a blank last page in narrow containers. The number of cards per view now follows the carousel's own width, and the last page lines up with the final card.
+* Fixed: business logos are shown in full, never cropped.
+* Fixed: "View on Google" and "Write a Review" buttons keep their proportions on themes with large button or link styles.
 
 = 2.1.0 =
 * New: **Carousel – Inline** layout (`layout="carousel-inline-option-main"`) — business logo, star rating, "Based on N reviews" and a "review us on Google" button on the left, with scrollable review cards on the right.
@@ -222,6 +241,9 @@ This service is provided by Web City Lab — [Terms of Service](https://reviews.
 * Initial release.
 
 == Upgrade Notice ==
+
+= 2.1.1 =
+Adds options to show or hide the address, buttons and Powered by Google text, linked company and reviewer names, orange stars and dots, better phone and tablet layouts, and fixes review card alignment, cropped logos and blank carousel pages. No settings changes required.
 
 = 2.1.0 =
 Adds the Carousel – Inline layout, scrollable Grid/List layouts, a shortcode builder, per-business logos and drag/swipe carousels. No settings changes required; existing shortcodes keep working.

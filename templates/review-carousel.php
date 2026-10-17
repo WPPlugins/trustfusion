@@ -14,6 +14,10 @@ if (!function_exists('trustfusion_review_text')) {
     require_once dirname(__DIR__) . '/includes/helpers.php';
 }
 
+if (!isset($show)) {
+    $show = trustfusion_resolve_display([]);
+}
+
 $profile = null;
 if (class_exists('TrustFusion_Free_Repository') && !empty($place)) {
     $repo    = new TrustFusion_Free_Repository();
@@ -41,7 +45,7 @@ $uid = 'tf-carousel-' . substr(md5($place . $limit), 0, 8);
 ?>
 <div class="tf-wrap tf-layout-carousel" id="<?php echo esc_attr($uid); ?>">
 
-    <?php if ($profile):
+    <?php if ($profile && $show['header']):
         $_pid       = $profile['place_id'] ?? $place ?? '';
         $_write_url = $_pid ? 'https://search.google.com/local/writereview?placeid=' . rawurlencode($_pid) : '';
         $_maps_url  = !empty($profile['google_url'])
@@ -62,8 +66,8 @@ $uid = 'tf-carousel-' . substr(md5($place . $limit), 0, 8);
                     <?php endif; ?>
                 </div>
                 <div class="tf-profile-body">
-                    <div class="tf-profile-name"><?php echo esc_html($profile['name'] ?? ''); ?></div>
-                    <?php if (!empty($schema_rating)): ?>
+                    <div class="tf-profile-name"><?php echo wp_kses(trustfusion_linked_name((string) ($profile['name'] ?? ''), trustfusion_place_reviews_url($profile, (string) ($place ?? ''))), ['a'=>['class'=>[],'href'=>[],'target'=>[],'rel'=>[]]]); ?></div>
+                    <?php if ($show['rating'] && !empty($schema_rating)): ?>
                         <div class="tf-profile-rating">
                             <span class="tf-stars"><?php echo esc_html(str_repeat('★', (int) round((float) $schema_rating))); ?></span>
                             <span class="tf-rating-num"><?php echo esc_html(number_format_i18n((float) $schema_rating, 1)); ?></span>
@@ -75,21 +79,23 @@ $uid = 'tf-carousel-' . substr(md5($place . $limit), 0, 8);
                             <?php endif; ?>
                         </div>
                     <?php endif; ?>
-                    <?php if (!empty($profile['formatted_address'])): ?>
+                    <?php if ($show['address'] && !empty($profile['formatted_address'])): ?>
                         <div class="tf-profile-address">📍 <?php echo esc_html($profile['formatted_address']); ?></div>
                     <?php endif; ?>
+                    <?php if (($show['view_button'] && $_maps_url) || ($show['review_button'] && $_write_url)): ?>
                     <div class="tf-profile-actions">
-                        <?php if ($_maps_url): ?>
+                        <?php if ($show['view_button'] && $_maps_url): ?>
                             <a href="<?php echo esc_url($_maps_url); ?>" target="_blank" rel="noopener" class="tf-action-btn tf-btn-maps">
                                 <?php esc_html_e('View on Google', 'trustfusion'); ?> ↗
                             </a>
                         <?php endif; ?>
-                        <?php if ($_write_url): ?>
+                        <?php if ($show['review_button'] && $_write_url): ?>
                             <a href="<?php echo esc_url($_write_url); ?>" target="_blank" rel="noopener" class="tf-action-btn tf-btn-review">
                                 ✏ <?php esc_html_e('Write a Review', 'trustfusion'); ?>
                             </a>
                         <?php endif; ?>
                     </div>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
@@ -117,8 +123,9 @@ $uid = 'tf-carousel-' . substr(md5($place . $limit), 0, 8);
                                     </div>
                                 <?php endif; ?>
                                 <div class="tf-author">
-                                    <strong><?php echo esc_html($r['author_name'] ?: __('Anonymous', 'trustfusion')); ?></strong>
-                                    <?php if (!empty($r['relative_time'])): ?>
+                                    <strong><?php echo wp_kses(trustfusion_author_name_html($r), ['a'=>['class'=>[],'href'=>[],'target'=>[],'rel'=>[]]]); ?></strong>
+                                    <?php if (!$show['date']): ?>
+<?php elseif (!empty($r['relative_time'])): ?>
                                         <span class="tf-time"><?php echo esc_html($r['relative_time']); ?></span>
                                     <?php elseif (!empty($r['created_at'])): ?>
                                         <span class="tf-time"><?php echo esc_html(date_i18n(get_option('date_format'), strtotime($r['created_at']))); ?></span>

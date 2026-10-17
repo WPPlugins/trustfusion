@@ -16,6 +16,10 @@ if (!function_exists('trustfusion_review_text')) {
     require_once dirname(__DIR__) . '/includes/helpers.php';
 }
 
+if (!isset($show)) {
+    $show = trustfusion_resolve_display([]);
+}
+
 $profile = null;
 if (class_exists('TrustFusion_Free_Repository') && !empty($place)) {
     $repo    = new TrustFusion_Free_Repository();
@@ -40,7 +44,7 @@ if (!empty($schema_rating) && !empty($schema_count)):
 endif;
 ?>
 <div class="tf-wrap tf-layout-list<?php echo !empty($tf_scroll_excerpt) ? ' tf-scroll-excerpt' : ''; ?>">
-    <?php if ($profile):
+    <?php if ($profile && $show['header']):
         $_pid       = $profile['place_id'] ?? $place ?? '';
         $_write_url = $_pid ? 'https://search.google.com/local/writereview?placeid=' . rawurlencode($_pid) : '';
         $_maps_url  = !empty($profile['google_url'])
@@ -56,8 +60,8 @@ endif;
                     <svg viewBox="0 0 24 24" width="28" height="28" fill="#4285F4" xmlns="http://www.w3.org/2000/svg"><path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/></svg>
                 </div>
                 <div class="tf-profile-body">
-                    <div class="tf-profile-name"><?php echo esc_html($profile['name'] ?? ''); ?></div>
-                    <?php if (!empty($schema_rating)): ?>
+                    <div class="tf-profile-name"><?php echo wp_kses(trustfusion_linked_name((string) ($profile['name'] ?? ''), trustfusion_place_reviews_url($profile, (string) ($place ?? ''))), ['a'=>['class'=>[],'href'=>[],'target'=>[],'rel'=>[]]]); ?></div>
+                    <?php if ($show['rating'] && !empty($schema_rating)): ?>
                         <div class="tf-profile-rating">
                             <span class="tf-stars"><?php echo esc_html(str_repeat('★', (int) round((float) $schema_rating))); ?></span>
                             <span class="tf-rating-num"><?php echo esc_html(number_format_i18n((float) $schema_rating, 1)); ?></span>
@@ -69,21 +73,23 @@ endif;
                             <?php endif; ?>
                         </div>
                     <?php endif; ?>
-                    <?php if (!empty($profile['formatted_address'])): ?>
+                    <?php if ($show['address'] && !empty($profile['formatted_address'])): ?>
                         <div class="tf-profile-address">📍 <?php echo esc_html($profile['formatted_address']); ?></div>
                     <?php endif; ?>
+                    <?php if (($show['view_button'] && $_maps_url) || ($show['review_button'] && $_write_url)): ?>
                     <div class="tf-profile-actions">
-                        <?php if ($_maps_url): ?>
+                        <?php if ($show['view_button'] && $_maps_url): ?>
                             <a href="<?php echo esc_url($_maps_url); ?>" target="_blank" rel="noopener" class="tf-action-btn tf-btn-maps">
                                 <?php esc_html_e('View on Google', 'trustfusion'); ?> ↗
                             </a>
                         <?php endif; ?>
-                        <?php if ($_write_url): ?>
+                        <?php if ($show['review_button'] && $_write_url): ?>
                             <a href="<?php echo esc_url($_write_url); ?>" target="_blank" rel="noopener" class="tf-action-btn tf-btn-review">
                                 ✏ <?php esc_html_e('Write a Review', 'trustfusion'); ?>
                             </a>
                         <?php endif; ?>
                     </div>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
@@ -101,8 +107,9 @@ endif;
                             <img class="tf-avatar" src="<?php echo esc_url($r['profile_photo_url']); ?>" alt="">
                         <?php endif; ?>
                         <div class="tf-author">
-                            <strong><?php echo esc_html($r['author_name'] ?: __('Anonymous', 'trustfusion')); ?></strong>
-                            <?php if (!empty($r['relative_time'])): ?>
+                            <strong><?php echo wp_kses(trustfusion_author_name_html($r), ['a'=>['class'=>[],'href'=>[],'target'=>[],'rel'=>[]]]); ?></strong>
+                            <?php if (!$show['date']): ?>
+<?php elseif (!empty($r['relative_time'])): ?>
                                 <span class="tf-time"><?php echo esc_html($r['relative_time']); ?></span>
                             <?php endif; ?>
                         </div>

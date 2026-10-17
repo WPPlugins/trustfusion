@@ -21,12 +21,20 @@ document.addEventListener('DOMContentLoaded', function () {
         const desc   = box.querySelector('.tf-sc-desc');
         function update() {
             const n = Math.max(1, Math.min(500, parseInt(limit.value, 10) || 10));
-            out.value = '[trustfusion_reviews ' + box.dataset.targetAttr + ' layout="' + layout.value + '" limit="' + n + '"]';
+            // Only write show_* attributes that differ from the Settings default.
+            let extra = '';
+            box.querySelectorAll('.tf-sc-show').forEach(function (cb) {
+                if ((cb.checked ? '1' : '0') !== cb.dataset.default) {
+                    extra += ' show_' + cb.dataset.key + '="' + (cb.checked ? 'yes' : 'no') + '"';
+                }
+            });
+            out.value = '[trustfusion_reviews ' + box.dataset.targetAttr + ' layout="' + layout.value + '" limit="' + n + '"' + extra + ']';
             const opt = layout.options[layout.selectedIndex];
             if (desc && opt) desc.textContent = opt.dataset.desc || '';
         }
         layout.addEventListener('change', update);
         limit.addEventListener('input', update);
+        box.querySelectorAll('.tf-sc-show').forEach(function (cb) { cb.addEventListener('change', update); });
     });
 
     /* ── Toggle connection sections on Add New Page ── */

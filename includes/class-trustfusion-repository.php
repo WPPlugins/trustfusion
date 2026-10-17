@@ -41,6 +41,8 @@ class TrustFusion_Free_Repository
         $relative_time = isset($row['relative_time']) && $row['relative_time'] !== '' ? sanitize_text_field($row['relative_time']) : null;
         $profile_photo_url = isset($row['profile_photo_url']) && $row['profile_photo_url'] !== '' ? esc_url_raw($row['profile_photo_url']) : null;
 
+        $author_url = isset($row['author_url']) && $row['author_url'] !== '' ? esc_url_raw($row['author_url']) : null;
+
         $now = current_time('mysql');
 
         // Table name is hardcoded; every value below is a placeholder.
@@ -48,15 +50,16 @@ class TrustFusion_Free_Repository
         $res = $wpdb->query($wpdb->prepare(
             "
             INSERT INTO {$this->reviews_table}
-                (place_id, review_id, author_name, rating, text, relative_time, profile_photo_url, created_at, updated_at)
+                (place_id, review_id, author_name, rating, text, relative_time, profile_photo_url, author_url, created_at, updated_at)
             VALUES
-                (%s, %s, %s, %d, %s, %s, %s, %s, %s)
+                (%s, %s, %s, %d, %s, %s, %s, %s, %s, %s)
             ON DUPLICATE KEY UPDATE
                 author_name = VALUES(author_name),
                 rating = VALUES(rating),
                 text = VALUES(text),
                 relative_time = VALUES(relative_time),
                 profile_photo_url = VALUES(profile_photo_url),
+                author_url = VALUES(author_url),
                 updated_at = VALUES(updated_at)
         ",
             $place_id,
@@ -66,6 +69,7 @@ class TrustFusion_Free_Repository
             $text,
             $relative_time,
             $profile_photo_url,
+            $author_url,
             $now,
             $now
         ));
@@ -89,7 +93,7 @@ class TrustFusion_Free_Repository
         // Table name is hardcoded, not user input.
         // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
         $rows = $wpdb->get_results($wpdb->prepare(
-            "SELECT id, place_id, review_id, author_name, rating, text, relative_time, profile_photo_url, created_at, updated_at
+            "SELECT id, place_id, review_id, author_name, rating, text, relative_time, profile_photo_url, author_url, created_at, updated_at
              FROM {$this->reviews_table}
              WHERE place_id = %s
              ORDER BY id DESC
@@ -209,6 +213,8 @@ class TrustFusion_Free_Repository
         $location_name = isset($p['location_name']) ? sanitize_text_field($p['location_name']) : null;
         $last_sync = isset($p['last_sync']) ? sanitize_text_field($p['last_sync']) : null;
         $last_error = isset($p['last_error']) ? wp_kses_post($p['last_error']) : null;
+
+        $author_url = isset($row['author_url']) && $row['author_url'] !== '' ? esc_url_raw($row['author_url']) : null;
 
         $now = current_time('mysql');
 

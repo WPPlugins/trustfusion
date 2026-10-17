@@ -65,7 +65,7 @@ $uid    = 'tf-carousel-' . substr(md5(($place ?? '') . $limit), 0, 8);
     <!-- ── Company header ──────────────────────────────────────────── -->
     <div class="tf-multi-header">
         <div class="tf-multi-brand">
-            <div class="tf-multi-name"><?php echo esc_html($hq['name'] ?? ''); ?></div>
+            <div class="tf-multi-name"><?php echo wp_kses(trustfusion_linked_name((string) ($hq['name'] ?? ''), trustfusion_place_reviews_url($hq, '')), ['a'=>['class'=>[],'href'=>[],'target'=>[],'rel'=>[]]]); ?></div>
             <?php if (!empty($hq['formatted_address'])): ?>
                 <div class="tf-multi-hq-addr">
                     <span class="tf-pin">📍</span>
@@ -152,7 +152,7 @@ $uid    = 'tf-carousel-' . substr(md5(($place ?? '') . $limit), 0, 8);
                                 <img class="tf-avatar" src="<?php echo esc_url($r['profile_photo_url']); ?>" alt="">
                             <?php endif; ?>
                             <div class="tf-author">
-                                <strong><?php echo esc_html($r['author_name'] ?: __('Anonymous', 'trustfusion')); ?></strong>
+                                <strong><?php echo wp_kses(trustfusion_author_name_html($r), ['a'=>['class'=>[],'href'=>[],'target'=>[],'rel'=>[]]]); ?></strong>
                                 <?php if (!empty($r['relative_time'])): ?>
                                     <span class="tf-time"><?php echo esc_html($r['relative_time']); ?></span>
                                 <?php endif; ?>
@@ -189,7 +189,7 @@ $uid    = 'tf-carousel-' . substr(md5(($place ?? '') . $limit), 0, 8);
                                         <div class="tf-avatar tf-avatar-placeholder"><?php echo esc_html(mb_substr($r['author_name'] ?? 'A', 0, 1)); ?></div>
                                     <?php endif; ?>
                                     <div class="tf-author">
-                                        <strong><?php echo esc_html($r['author_name'] ?: __('Anonymous', 'trustfusion')); ?></strong>
+                                        <strong><?php echo wp_kses(trustfusion_author_name_html($r), ['a'=>['class'=>[],'href'=>[],'target'=>[],'rel'=>[]]]); ?></strong>
                                         <?php if (!empty($r['relative_time'])): ?>
                                             <span class="tf-time"><?php echo esc_html($r['relative_time']); ?></span>
                                         <?php endif; ?>
@@ -218,7 +218,7 @@ $uid    = 'tf-carousel-' . substr(md5(($place ?? '') . $limit), 0, 8);
                                 <div class="tf-avatar tf-avatar-placeholder"><?php echo esc_html(mb_substr($r['author_name'] ?? 'A', 0, 1)); ?></div>
                             <?php endif; ?>
                             <div class="tf-author">
-                                <strong><?php echo esc_html($r['author_name'] ?: __('Anonymous', 'trustfusion')); ?></strong>
+                                <strong><?php echo wp_kses(trustfusion_author_name_html($r), ['a'=>['class'=>[],'href'=>[],'target'=>[],'rel'=>[]]]); ?></strong>
                                 <?php if (!empty($r['relative_time'])): ?>
                                     <span class="tf-time"><?php echo esc_html($r['relative_time']); ?></span>
                                 <?php endif; ?>

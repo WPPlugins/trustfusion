@@ -5,7 +5,8 @@
   --tf-text:#111827;
   --tf-muted:#6b7280;
   --tf-border:#e5e7eb;
-  --tf-star:#f59e0b;
+  --tf-star:#fb8c1f;
+  --tf-accent:#fb8c1f;
   --tf-shadow:0 1px 2px rgba(0,0,0,.04);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
   color: var(--tf-text);
@@ -219,16 +220,10 @@
 }
 /* Desktop: 3-up */
 .tf-carousel-slide{
-  flex:0 0 calc((100% - 32px) / 3);
+  flex:0 0 calc((100% - (var(--tf-v, 3) - 1) * 16px) / var(--tf-v, 3));
   border:1px solid var(--tf-border);border-radius:12px;
   padding:16px;background:var(--tf-bg);box-shadow:var(--tf-shadow);
   box-sizing:border-box;position:relative;
-}
-@media (max-width:768px){
-  .tf-carousel-slide{flex:0 0 calc((100% - 16px) / 2)}
-}
-@media (max-width:480px){
-  .tf-carousel-slide{flex:0 0 100%}
 }
 /* Navigation buttons — circle with smooth hover transition */
 .tf-carousel-btn{
@@ -243,8 +238,8 @@
 .tf-carousel-prev{left:0}
 .tf-carousel-next{right:0}
 .tf-carousel-btn:hover{
-  background:#4f46e5;border-color:#4f46e5;color:#fff;
-  box-shadow:0 4px 12px rgba(79,70,229,.30);
+  background:var(--tf-accent);border-color:var(--tf-accent);color:#fff;
+  box-shadow:0 4px 12px rgba(251,140,31,.35);
 }
 /* Dots / counter */
 .tf-carousel-dots{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:14px;min-height:16px}
@@ -252,8 +247,8 @@
   width:8px;height:8px;border-radius:50%;
   background:#d1d5db;cursor:pointer;transition:background .2s,transform .2s;
 }
-.tf-dot:hover{background:#a5b4fc}
-.tf-dot-active{background:#4f46e5;transform:scale(1.3)}
+.tf-dot:hover{background:#fdba74}
+.tf-dot-active{background:var(--tf-accent);transform:scale(1.4)}
 .tf-carousel-counter{font-size:12px;color:var(--tf-muted);font-weight:600}
 
 /* ---------- Responsive tweaks ---------- */
@@ -312,7 +307,7 @@
 .tf-layout-carousel-inline-option-main .tf-carousel-prev{left:13px}
 .tf-layout-carousel-inline-option-main .tf-carousel-next{right:13px}
 .tf-layout-carousel-inline-option-main .tf-carousel-btn:hover{
-  background:#fff;border-color:#bdbdbd;color:#111;
+  background:#fff;border-color:var(--tf-accent);color:var(--tf-accent);
   box-shadow:0 0 0 7px #fff,0 3px 10px rgba(0,0,0,.2);
 }
 .tf-layout-carousel-inline-option-main .tf-carousel-wrapper{overflow:hidden}
@@ -344,12 +339,41 @@
 .tf-inline-text::-webkit-scrollbar-track{background:#dcdcdc;border-radius:4px}
 .tf-inline-text::-webkit-scrollbar-thumb{background:#8a8a8a;border-radius:4px}
 .tf-inline-text::-webkit-scrollbar-thumb:hover{background:#6b6b6b}
-.tf-layout-carousel-inline-option-main .tf-dot-active{background:var(--tf-inline-accent)}
+.tf-layout-carousel-inline-option-main .tf-dot{background:#d1d5db}
+.tf-layout-carousel-inline-option-main .tf-dot-active{background:var(--tf-inline-accent);transform:scale(1.4)}
 .tf-layout-carousel-inline-option-main .tf-dot:hover{background:#fdba74}
 
-@media (max-width:900px){
+/* Keep the company panel beside the reviews down to phone width; only stack on small phones. */
+@media (max-width:1024px){
+  .tf-layout-carousel-inline-option-main{gap:16px}
+  .tf-inline-profile{flex:0 0 190px;min-width:0}
+  .tf-inline-name{font-size:18px}
+  .tf-inline-count,.tf-inline-powered{font-size:14px}
+  .tf-layout-carousel-inline-option-main .tf-carousel-outer{padding:0 40px}
+  .tf-layout-carousel-inline-option-main .tf-carousel-btn{width:38px;height:38px;box-shadow:0 0 0 5px #fff,0 2px 6px rgba(0,0,0,.15)}
+  .tf-layout-carousel-inline-option-main .tf-carousel-prev{left:8px}
+  .tf-layout-carousel-inline-option-main .tf-carousel-next{right:8px}
+}
+@media (max-width:640px){
   .tf-layout-carousel-inline-option-main{flex-direction:column;align-items:stretch}
-  .tf-inline-profile{flex:none}
+  .tf-inline-profile{flex:none;width:100%}
+  .tf-inline-card{height:auto;min-height:240px;padding:16px}
+  .tf-inline-text{font-size:15px;max-height:180px}
+  .tf-layout-carousel .tf-carousel-outer,
+  .tf-layout-carousel-inline-option-main .tf-carousel-outer{padding:0 34px}
+  .tf-layout-carousel .tf-carousel-btn,
+  .tf-layout-carousel-inline-option-main .tf-carousel-btn{width:34px;height:34px;box-shadow:0 0 0 4px #fff,0 1px 4px rgba(0,0,0,.15)}
+  .tf-layout-carousel .tf-carousel-prev,
+  .tf-layout-carousel-inline-option-main .tf-carousel-prev{left:4px}
+  .tf-layout-carousel .tf-carousel-next,
+  .tf-layout-carousel-inline-option-main .tf-carousel-next{right:4px}
+  .tf-layout-carousel .tf-carousel-slide{height:auto;min-height:240px}
+  .tf-layout-grid .tf-grid,
+  .tf-wrap.tf-layout-grid .tf-grid,
+  .tf-wrap.tf-layout-multi .tf-multi-reviews .tf-grid,
+  .tf-locations-grid{grid-template-columns:1fr}
+  .tf-multi-agg{text-align:left}
+  .tf-multi-stars{justify-content:flex-start}
 }
 
 /* ---------- CAROUSEL (full width): halo arrows, scrollable cards, business logo ---------- */
@@ -366,7 +390,7 @@
 .tf-layout-carousel .tf-carousel-prev{left:13px}
 .tf-layout-carousel .tf-carousel-next{right:13px}
 .tf-layout-carousel .tf-carousel-btn:hover{
-  background:#fff;border-color:#bdbdbd;color:#111;
+  background:#fff;border-color:var(--tf-accent);color:var(--tf-accent);
   box-shadow:0 0 0 7px #fff,0 3px 10px rgba(0,0,0,.2);
 }
 .tf-layout-carousel .tf-carousel-track{
@@ -389,3 +413,88 @@
 /* ---------- GRID / LIST – SCROLL EXCERPT ---------- */
 .tf-scroll-excerpt .tf-inline-text{font-size:14px;line-height:1.5;max-height:150px}
 .tf-layout-list.tf-scroll-excerpt .tf-inline-text{max-height:120px}
+
+/* ---------- Alignment hardening (v2.1.1) ----------
+   Themes restyle strong/span/a/img (line-height, margins, bold, min-heights),
+   which pulled the avatar, name, date and stars out of line. Pin them. */
+.tf-wrap .tf-card-head,
+.tf-wrap .tf-row-head{
+  display:flex;align-items:center;gap:12px;
+  margin:0 0 10px;padding:0 30px 0 0;height:auto;min-height:0;
+}
+.tf-wrap .tf-avatar,
+.tf-wrap .tf-avatar-placeholder{
+  flex:0 0 40px;width:40px;height:40px;margin:0;padding:0;
+  border-radius:50%;object-fit:cover;box-sizing:border-box;
+}
+.tf-wrap .tf-author{
+  display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+  flex:1 1 auto;min-width:0;gap:2px;margin:0;padding:0;
+}
+.tf-wrap .tf-author strong{
+  display:block;margin:0;padding:0;font-size:15px;font-weight:600;
+  line-height:1.3;overflow-wrap:anywhere;
+}
+.tf-wrap .tf-time{display:block;margin:0;padding:0;font-size:12px;line-height:1.3}
+.tf-wrap .tf-rating{display:block;margin:0 0 8px;padding:0;font-size:15px;line-height:1;letter-spacing:1px;flex-shrink:0}
+.tf-wrap .tf-row-head .tf-rating{margin:0 0 0 auto}
+.tf-wrap .tf-text{margin:0;padding:0;line-height:1.55}
+.tf-wrap .tf-text p{margin:0 0 .6em}
+.tf-wrap .tf-profile-name{margin:0 0 4px;line-height:1.25}
+.tf-wrap .tf-profile-actions{align-items:center}
+.tf-wrap .tf-action-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  height:auto;min-height:0;margin:0;padding:7px 12px;line-height:1.2;box-sizing:border-box;
+}
+/* Inline layout keeps its larger, branded card header */
+.tf-wrap .tf-inline-card .tf-avatar,
+.tf-wrap .tf-inline-card .tf-avatar-placeholder{flex-basis:56px;width:56px;height:56px}
+.tf-wrap .tf-inline-card .tf-author strong{color:var(--tf-inline-name);font-size:17px}
+.tf-wrap .tf-inline-card .tf-rating{color:var(--tf-inline-accent);font-size:20px}
+.tf-wrap .tf-inline-card .tf-time{font-size:13px}
+
+/* ---------- Business logo: show the whole logo, never cropped ---------- */
+.tf-gbp-logo.tf-gbp-logo-img{width:64px;height:64px;background:#fff;border-radius:10px;overflow:hidden}
+.tf-gbp-logo-img img{width:100%;height:100%;object-fit:contain;display:block;margin:0;padding:4px;box-sizing:border-box;border-radius:0}
+.tf-inline-photo{object-fit:contain;background:#fff;padding:6px;box-sizing:border-box}
+
+/* ---------- Small-phone overrides for the full-width carousel (must follow its base rules) ---------- */
+@media (max-width:640px){
+  .tf-layout-carousel .tf-carousel-outer{padding:0 34px}
+  .tf-layout-carousel .tf-carousel-btn{width:34px;height:34px;box-shadow:0 0 0 4px #fff,0 1px 4px rgba(0,0,0,.15)}
+  .tf-layout-carousel .tf-carousel-prev{left:4px}
+  .tf-layout-carousel .tf-carousel-next{right:4px}
+  .tf-layout-carousel .tf-carousel-slide{height:auto;min-height:240px}
+  .tf-wrap .tf-row-head{flex-wrap:wrap}
+}
+
+/* ---------- Linked names (company + reviewer): same look, no hover change ---------- */
+.tf-wrap a.tf-name-link,
+.tf-wrap a.tf-name-link:visited,
+.tf-wrap a.tf-name-link:hover,
+.tf-wrap a.tf-name-link:focus,
+.tf-wrap a.tf-name-link:active{color:inherit;text-decoration:none;font:inherit}
+
+/* ---------- Phone polish: logo beside the details, full-width review card, arrows on the card edges ---------- */
+@media (max-width:640px){
+  .tf-layout-carousel-inline-option-main{gap:14px}
+  .tf-layout-carousel-inline-option-main .tf-inline-profile{
+    display:grid;grid-template-columns:58px 1fr;column-gap:14px;row-gap:4px;
+    align-items:center;justify-items:start;width:100%;
+  }
+  .tf-layout-carousel-inline-option-main .tf-inline-profile > *{grid-column:2;margin:0}
+  .tf-layout-carousel-inline-option-main .tf-inline-profile > .tf-inline-photo{grid-column:1;grid-row:1 / span 5;align-self:start}
+  .tf-layout-carousel-inline-option-main .tf-inline-review-btn{margin-top:4px;padding:8px 14px;font-size:14px}
+  .tf-layout-carousel-inline-option-main .tf-carousel-outer,
+  .tf-layout-carousel .tf-carousel-outer{padding:0 18px}
+  .tf-layout-carousel-inline-option-main .tf-carousel-prev,
+  .tf-layout-carousel .tf-carousel-prev{left:0}
+  .tf-layout-carousel-inline-option-main .tf-carousel-next,
+  .tf-layout-carousel .tf-carousel-next{right:0}
+  .tf-layout-carousel-inline-option-main .tf-carousel-btn,
+  .tf-layout-carousel .tf-carousel-btn{width:32px;height:32px}
+  .tf-inline-card{padding:16px 22px;min-height:230px}
+  .tf-inline-card .tf-avatar,.tf-inline-card .tf-avatar-placeholder,
+  .tf-wrap .tf-inline-card .tf-avatar,.tf-wrap .tf-inline-card .tf-avatar-placeholder{flex-basis:48px;width:48px;height:48px}
+  .tf-inline-text{font-size:15px;max-height:150px}
+}

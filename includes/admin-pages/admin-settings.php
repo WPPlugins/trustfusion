@@ -23,6 +23,9 @@ $values = [
     'trustfusion_assets_on_demand'             => (int)    get_option('trustfusion_assets_on_demand',             $defaults['trustfusion_assets_on_demand']),
     'trustfusion_places_api_key'   => (string) get_option('trustfusion_places_api_key',   $defaults['trustfusion_places_api_key']),
 ];
+foreach (trustfusion_display_options() as $tf_key => $tf_opt) {
+    $values['trustfusion_show_' . $tf_key] = (int) get_option('trustfusion_show_' . $tf_key, $tf_opt[1] ? 1 : 0);
+}
 
 if (
     isset($_POST['trustfusion_settings_nonce']) &&
@@ -37,6 +40,10 @@ if (
     $values['trustfusion_default_layout'] = $chosen_layout;
 
     $values['trustfusion_assets_on_demand'] = !empty($_POST['trustfusion_assets_on_demand']) ? 1 : 0;
+
+    foreach (array_keys(trustfusion_display_options()) as $tf_key) {
+        $values['trustfusion_show_' . $tf_key] = !empty($_POST['trustfusion_show_' . $tf_key]) ? 1 : 0;
+    }
 
     $values['trustfusion_places_api_key'] = sanitize_text_field(wp_unslash($_POST['trustfusion_places_api_key'] ?? ''));
 
@@ -91,6 +98,25 @@ if (
         <p class="description" style="margin-top:-8px">
             <?php esc_html_e('Reviews are fetched once when you connect a business, and refreshed automatically if you reactivate the plugin. There\'s no ongoing background sync on the Free plan, but you can click "Sync Reviews Now" on the My Businesses page up to once a month per business. Upgrade to TrustFusion Pro for weekly automatic syncing and unlimited manual sync.', 'trustfusion'); ?>
         </p>
+
+        <h2><?php esc_html_e('Display Options', 'trustfusion'); ?></h2>
+        <p class="description" style="max-width:620px;margin-bottom:12px">
+            <?php esc_html_e('Choose what the reviews display shows by default. You can override any of these for a single shortcode with the shortcode builder on the Overview page.', 'trustfusion'); ?>
+        </p>
+        <table class="form-table" role="presentation">
+            <tr>
+                <th scope="row"><?php esc_html_e('Show', 'trustfusion'); ?></th>
+                <td>
+                    <?php foreach (trustfusion_display_options() as $tf_key => $tf_opt): ?>
+                        <label style="display:block;margin-bottom:6px">
+                            <input type="checkbox" name="trustfusion_show_<?php echo esc_attr($tf_key); ?>" value="1" <?php checked(1, $values['trustfusion_show_' . $tf_key]); ?>>
+                            <?php echo esc_html($tf_opt[0]); ?>
+                        </label>
+                    <?php endforeach; ?>
+                    <p class="description"><?php esc_html_e('The company address and the two buttons appear in the business header, so they need "Business header" turned on.', 'trustfusion'); ?></p>
+                </td>
+            </tr>
+        </table>
 
         <h2><?php esc_html_e('Google Maps API Key', 'trustfusion'); ?></h2>
         <p class="description" style="max-width:620px;margin-bottom:12px">

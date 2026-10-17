@@ -52,11 +52,24 @@
             // review is hidden and its slide removed from the DOM via _tfRefresh().
             function slides() { return wrap.querySelectorAll('.tf-carousel-slide'); }
 
+            // Cards per view follow the carousel's own width (not the screen), so
+            // they never get squeezed below MIN_CARD even beside a side panel.
+            var MIN_CARD = 260;
             function visible() {
-                var w = viewport.offsetWidth;
-                if (w >= 680) return 3;
-                if (w >= 420) return 2;
-                return 1;
+                var v = Math.max(1, Math.min(3, Math.floor((viewport.offsetWidth + GAP) / (MIN_CARD + GAP))));
+                // Inline layout: one review at a time on tablet and smaller, so each dot is one review.
+                if (v > 1 && window.innerWidth <= 1024 && wrap.closest('.tf-layout-carousel-inline-option-main')) v = 1;
+                if (wrap._tfV !== v) {
+                    wrap._tfV = v;
+                    wrap.style.setProperty('--tf-v', v);
+                }
+                return v;
+            }
+
+            // Slide position for a page; the last page ends flush with the right edge instead of leaving a gap.
+            function offsetFor(p) {
+                var max = Math.max(0, track.scrollWidth - viewport.offsetWidth);
+                return Math.min(p * (viewport.offsetWidth + GAP), max);
             }
 
             function pageCount() {
@@ -98,13 +111,14 @@
                 /* offset = page × (viewport width + gap) — exact because
                    each slide width = (viewport – gap×(V−1)) / V, so
                    V slides + V−1 gaps = viewport + gap */
-                track.style.transform = 'translateX(-' + (page * (viewport.offsetWidth + GAP)) + 'px)';
+                track.style.transform = 'translateX(-' + offsetFor(page) + 'px)';
                 updateDots();
             }
 
             function startTimer() { timer = setInterval(function () { goTo(page + 1); }, 5000); }
             function stopTimer()  { clearInterval(timer); }
 
+            visible();
             buildDots();
             if (btnPrev) btnPrev.addEventListener('click', function () { goTo(page - 1); stopTimer(); startTimer(); });
             if (btnNext) btnNext.addEventListener('click', function () { goTo(page + 1); stopTimer(); startTimer(); });
@@ -121,7 +135,7 @@
                 // Leave the review text's own scrollbar alone.
                 var scroller = e.target.closest('.tf-inline-text');
                 if (scroller && e.clientX > scroller.getBoundingClientRect().left + scroller.clientWidth) return;
-                drag = { x: e.clientX, y: e.clientY, base: page * (viewport.offsetWidth + GAP), moved: false, id: e.pointerId };
+                drag = { x: e.clientX, y: e.clientY, base: offsetFor(page), moved: false, id: e.pointerId };
             }
             function onMove(e) {
                 if (!drag || e.pointerId !== drag.id) return;
@@ -137,7 +151,7 @@
                     try { viewport.setPointerCapture(e.pointerId); } catch (err) {}
                 }
                 // Rubber-band at the first/last page instead of wrapping around.
-                var max = (pageCount() - 1) * (viewport.offsetWidth + GAP);
+                var max = Math.max(0, track.scrollWidth - viewport.offsetWidth);
                 var pos = drag.base - dx;
                 if (pos < 0) pos = pos / 3;
                 else if (pos > max) pos = max + (pos - max) / 3;
@@ -175,6 +189,17 @@
             // Lets initHideButtons() below rebuild dots/count and re-clamp
             // position after a review is hidden out of this carousel.
             wrap._tfRefresh = function () { page = 0; buildDots(); goTo(0); };
+
+            // Re-flow when the carousel's own width changes (side panels, theme layouts), not just the window.
+            if (window.ResizeObserver) {
+                var lastW = viewport.offsetWidth;
+                new ResizeObserver(function () {
+                    if (viewport.offsetWidth === lastW) return;
+                    lastW = viewport.offsetWidth;
+                    clearTimeout(resizeTO);
+                    resizeTO = setTimeout(function () { page = 0; buildDots(); goTo(0); }, 120);
+                }).observe(viewport);
+            }
         });
     }
 

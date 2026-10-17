@@ -206,7 +206,7 @@ foreach ($profiles as $p):
         $logo_thumb  = $logo_id ? wp_get_attachment_image_url($logo_id, [88, 88]) : '';
         ?>
         <?php if ($logo_thumb): ?>
-            <img src="<?php echo esc_url($logo_thumb); ?>" alt="" style="width:44px;height:44px;border-radius:10px;object-fit:cover;flex-shrink:0">
+            <img src="<?php echo esc_url($logo_thumb); ?>" alt="" style="width:44px;height:44px;border-radius:10px;object-fit:contain;background:#fff;flex-shrink:0">
         <?php else: ?>
             <div style="width:44px;height:44px;border-radius:10px;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">🏢</div>
         <?php endif; ?>
@@ -249,6 +249,16 @@ foreach ($profiles as $p):
                 <?php esc_html_e('Reviews to show', 'trustfusion'); ?>
                 <input type="number" class="tf-sc-limit small-text" min="1" max="500" value="10" style="margin-left:6px">
             </label>
+        </div>
+        <div style="display:flex;gap:6px 16px;flex-wrap:wrap;margin-bottom:8px;font-size:12px;color:#6b7280">
+            <span><?php esc_html_e('Show:', 'trustfusion'); ?></span>
+            <?php foreach (trustfusion_display_options() as $tf_key => $tf_opt):
+                $tf_on = (bool) get_option('trustfusion_show_' . $tf_key, $tf_opt[1] ? 1 : 0); ?>
+                <label>
+                    <input type="checkbox" class="tf-sc-show" data-key="<?php echo esc_attr($tf_key); ?>" data-default="<?php echo $tf_on ? '1' : '0'; ?>" <?php checked($tf_on); ?>>
+                    <?php echo esc_html($tf_opt[0]); ?>
+                </label>
+            <?php endforeach; ?>
         </div>
         <p class="tf-sc-desc" style="margin:0 0 8px;font-size:12px;color:#6b7280"><?php echo esc_html($layout_options[$sc_layout][1]); ?></p>
         <div style="display:flex;align-items:center;gap:8px">

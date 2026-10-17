@@ -15,6 +15,10 @@ if (!function_exists('trustfusion_business_logo_url')) {
     require_once dirname(__DIR__) . '/includes/helpers.php';
 }
 
+if (!isset($show)) {
+    $show = trustfusion_resolve_display([]);
+}
+
 $profile = null;
 if (class_exists('TrustFusion_Free_Repository') && !empty($place)) {
     $repo    = new TrustFusion_Free_Repository();
@@ -55,7 +59,7 @@ $allowed_svg = [
 ?>
 <div class="tf-wrap tf-layout-carousel-inline-option-main" id="<?php echo esc_attr($uid); ?>">
 
-    <?php if ($profile):
+    <?php if ($profile && $show['header']):
         $_pid       = $profile['place_id'] ?? $place ?? '';
         $_write_url = $_pid ? 'https://search.google.com/local/writereview?placeid=' . rawurlencode($_pid) : '';
         $_name      = (string) ($profile['name'] ?? '');
@@ -66,8 +70,8 @@ $allowed_svg = [
             <?php else: ?>
                 <div class="tf-inline-photo tf-inline-photo-placeholder"><?php echo esc_html(mb_substr($_name ?: 'G', 0, 1)); ?></div>
             <?php endif; ?>
-            <div class="tf-inline-name"><?php echo esc_html($_name); ?></div>
-            <?php if (!empty($schema_rating)): ?>
+            <div class="tf-inline-name"><?php echo wp_kses(trustfusion_linked_name($_name, trustfusion_place_reviews_url($profile, (string) $_pid)), ['a'=>['class'=>[],'href'=>[],'target'=>[],'rel'=>[]]]); ?></div>
+            <?php if ($show['rating'] && !empty($schema_rating)): ?>
                 <div class="tf-inline-rating">
                     <span class="tf-rating-num"><?php echo esc_html(number_format_i18n((float) $schema_rating, 1)); ?></span>
                     <span class="tf-stars" aria-hidden="true"><?php echo esc_html(str_repeat('★', (int) round((float) $schema_rating))); ?></span>
@@ -79,12 +83,14 @@ $allowed_svg = [
                     ?></div>
                 <?php endif; ?>
             <?php endif; ?>
+            <?php if (!empty($show['powered_by'])): ?>
             <div class="tf-inline-powered"><?php esc_html_e('powered by', 'trustfusion'); ?>
                 <span class="tf-google-word" aria-label="Google"><span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span></span>
             </div>
-            <?php if ($_write_url): ?>
+            <?php endif; ?>
+            <?php if ($show['review_button'] && $_write_url): ?>
                 <a href="<?php echo esc_url($_write_url); ?>" target="_blank" rel="noopener" class="tf-inline-review-btn">
-                    <?php esc_html_e('review us on', 'trustfusion'); ?>
+                    <?php esc_html_e('Review us on', 'trustfusion'); ?>
                     <?php echo wp_kses(sprintf($google_svg, 18), $allowed_svg); ?>
                 </a>
             <?php endif; ?>
@@ -114,8 +120,9 @@ $allowed_svg = [
                                     </div>
                                 <?php endif; ?>
                                 <div class="tf-author">
-                                    <strong><?php echo esc_html($r['author_name'] ?: __('Anonymous', 'trustfusion')); ?></strong>
-                                    <?php if (!empty($r['relative_time'])): ?>
+                                    <strong><?php echo wp_kses(trustfusion_author_name_html($r), ['a'=>['class'=>[],'href'=>[],'target'=>[],'rel'=>[]]]); ?></strong>
+                                    <?php if (!$show['date']): ?>
+<?php elseif (!empty($r['relative_time'])): ?>
                                         <span class="tf-time"><?php echo esc_html($r['relative_time']); ?></span>
                                     <?php elseif (!empty($r['created_at'])): ?>
                                         <span class="tf-time"><?php echo esc_html(date_i18n(get_option('date_format'), strtotime($r['created_at']))); ?></span>
