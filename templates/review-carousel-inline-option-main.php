@@ -90,7 +90,7 @@ $allowed_svg = [
             <?php endif; ?>
             <?php if ($show['review_button'] && $_write_url): ?>
                 <a href="<?php echo esc_url($_write_url); ?>" target="_blank" rel="noopener" class="tf-inline-review-btn">
-                    <?php esc_html_e('Review us on', 'trustfusion'); ?>
+                    <span class="tf-inline-btn-text"><?php esc_html_e('Review us on', 'trustfusion'); ?></span>
                     <?php echo wp_kses(sprintf($google_svg, 18), $allowed_svg); ?>
                 </a>
             <?php endif; ?>

@@ -41,8 +41,8 @@ class TrustFusion_Free_Shortcode
             return; // defer to render()
         }
         $assets = plugin_dir_url(dirname(__FILE__)) . 'assets/';
-        wp_enqueue_style('trustfusion-frontend', $assets . 'css/trustfusion-frontend.css', [], TRUSTFUSION_VERSION);
-        wp_enqueue_script('trustfusion-frontend', $assets . 'js/trustfusion-frontend.js', [], TRUSTFUSION_VERSION, true);
+        wp_enqueue_style('trustfusion-frontend', $assets . 'css/trustfusion-frontend.css', [], TRUSTFUSION_VERSION . '.' . (int) @filemtime(TRUSTFUSION_PATH . 'assets/css/trustfusion-frontend.css'));
+        wp_enqueue_script('trustfusion-frontend', $assets . 'js/trustfusion-frontend.js', [], TRUSTFUSION_VERSION . '.' . (int) @filemtime(TRUSTFUSION_PATH . 'assets/js/trustfusion-frontend.js'), true);
         if (current_user_can('manage_options')) {
             wp_localize_script('trustfusion-frontend', 'trustfusionFrontend', [
                 'ajaxurl' => admin_url('admin-ajax.php'),
@@ -183,8 +183,8 @@ class TrustFusion_Free_Shortcode
         // On-demand CSS + JS
         if ((bool) get_option('trustfusion_assets_on_demand', true)) {
             $assets = plugin_dir_url(dirname(__FILE__)) . 'assets/';
-            wp_enqueue_style('trustfusion-frontend', $assets . 'css/trustfusion-frontend.css', [], TRUSTFUSION_VERSION);
-            wp_enqueue_script('trustfusion-frontend', $assets . 'js/trustfusion-frontend.js', [], TRUSTFUSION_VERSION, true);
+            wp_enqueue_style('trustfusion-frontend', $assets . 'css/trustfusion-frontend.css', [], TRUSTFUSION_VERSION . '.' . (int) @filemtime(TRUSTFUSION_PATH . 'assets/css/trustfusion-frontend.css'));
+            wp_enqueue_script('trustfusion-frontend', $assets . 'js/trustfusion-frontend.js', [], TRUSTFUSION_VERSION . '.' . (int) @filemtime(TRUSTFUSION_PATH . 'assets/js/trustfusion-frontend.js'), true);
             if (current_user_can('manage_options')) {
                 wp_localize_script('trustfusion-frontend', 'trustfusionFrontend', [
                     'ajaxurl' => admin_url('admin-ajax.php'),
@@ -206,6 +206,8 @@ class TrustFusion_Free_Shortcode
         } else {
             echo '<div class="tf-notice">Template missing.</div>';
         }
-        return ob_get_clean();
+        // Flatten line breaks so the_content's wpautop can't inject empty <p> tags between the
+        // markup (they add stray gaps inside flex rows when the shortcode sits in a template or post).
+        return trim((string) preg_replace('/\s*[\r\n]+\s*/', ' ', (string) ob_get_clean()));
     }
 }

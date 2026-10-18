@@ -5,7 +5,7 @@ Tags: google reviews, reviews slider, google business profile, review widget, te
 Requires at least: 5.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.1.1
+Stable tag: 2.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -145,13 +145,16 @@ This service is provided by Web City Lab — [Terms of Service](https://reviews.
 
 == Changelog ==
 
-= 2.1.1 =
+= 2.1.2 =
 * New: **"Powered by Google" text** can be shown or hidden in the Carousel – Inline layout (TrustFusion → Settings → Display Options, or `show_powered_by="no"` on the shortcode).
 * New: company names and reviewer names are now links. The company name opens the business's Google reviews page; a reviewer's name opens their Google profile (or the business's reviews page when Google doesn't provide one). Reviewer profile links appear after the next review sync.
 * Improved: all layouts now use the same orange star colour, and carousel dots and arrow hover use it too; the active review dot stands out.
 * Improved: the Carousel – Inline layout stays side by side on tablets and large phones, shows one review at a time on tablet and smaller, and only stacks on small phones. Other layouts were tuned for small screens too.
 * Improved: on phones the Carousel – Inline company logo sits beside the name and rating, and the review card uses the full width with the arrows on its edges.
 * Changed: the inline layout button now reads "Review us on".
+* Fixed: stray gaps between the reviewer name, date and stars (and in the company panel) when the shortcode sits in a theme template or post; the "Review us on" button text and Google icon now stay on one line.
+
+= 2.1.1 =
 * New: **Display Options** — show or hide the business header, rating, company address, "View on Google" button, "Write a Review" button and review date. Set the defaults under TrustFusion → Settings, or override them per shortcode (`show_address="no"` and so on) with the shortcode builder.
 * Fixed: reviewer photo, name, date and star rating are now consistently aligned in every layout, even when the theme restyles headings, links or spacing, and in narrow cards.
 * Fixed: carousels showed a blank last page in narrow containers. The number of cards per view now follows the carousel's own width, and the last page lines up with the final card.
@@ -242,8 +245,11 @@ This service is provided by Web City Lab — [Terms of Service](https://reviews.
 
 == Upgrade Notice ==
 
+= 2.1.2 =
+Adds a Powered by Google toggle, linked company and reviewer names, consistent orange stars and dots, tighter card spacing and better tablet and phone layouts. Reviewer profile links appear after the next review sync.
+
 = 2.1.1 =
-Adds options to show or hide the address, buttons and Powered by Google text, linked company and reviewer names, orange stars and dots, better phone and tablet layouts, and fixes review card alignment, cropped logos and blank carousel pages. No settings changes required.
+Adds options to show or hide the address and buttons, and fixes review card alignment, cropped logos and blank carousel pages. No settings changes required.
 
 = 2.1.0 =
 Adds the Carousel – Inline layout, scrollable Grid/List layouts, a shortcode builder, per-business logos and drag/swipe carousels. No settings changes required; existing shortcodes keep working.
