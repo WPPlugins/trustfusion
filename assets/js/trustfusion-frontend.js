@@ -47,6 +47,29 @@
             if (!viewport || !track || !dotsWrap) return;
             var page  = 0;
             var timer;
+            var hovering = false;
+            var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+
+            // Arrows sit on the card edges so the cards line up with the rest of the page.
+            // Where there is no room for half an arrow outside, move the cards in instead.
+            function fitArrows() {
+                if (!btnNext) return;
+                wrap.classList.remove('tf-arrows-indent');
+                var box = wrap.getBoundingClientRect();
+                var need = btnNext.offsetWidth / 2;
+                var left = 0;
+                var right = document.documentElement.clientWidth;
+                for (var el = wrap.parentElement; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+                    if (getComputedStyle(el).overflowX !== 'visible') {
+                        var r = el.getBoundingClientRect();
+                        left = Math.max(left, r.left);
+                        right = Math.min(right, r.right);
+                    }
+                }
+                if (box.width && (box.left - left < need || right - box.right < need)) {
+                    wrap.classList.add('tf-arrows-indent');
+                }
+            }
 
             // Re-queried live (not cached) so pageCount() stays correct after a
             // review is hidden and its slide removed from the DOM via _tfRefresh().
@@ -66,19 +89,26 @@
                 return v;
             }
 
-            // Slide position for a page; the last page ends flush with the right edge instead of leaving a gap.
-            function offsetFor(p) {
-                var max = Math.max(0, track.scrollWidth - viewport.offsetWidth);
-                return Math.min(p * (viewport.offsetWidth + GAP), max);
+            // A position is the first card in view, so every move is exactly one review.
+            function step() {
+                var first = slides()[0];
+                return first ? first.getBoundingClientRect().width + GAP : viewport.offsetWidth + GAP;
             }
 
+            function offsetFor(p) {
+                var max = Math.max(0, track.scrollWidth - viewport.offsetWidth);
+                return Math.min(p * step(), max);
+            }
+
+            // Number of positions: the last one shows the final card at the right edge.
             function pageCount() {
-                return Math.max(1, Math.ceil(slides().length / visible()));
+                return Math.max(1, slides().length - visible() + 1);
             }
 
             function buildDots() {
                 var p = pageCount();
                 dotsWrap.innerHTML = '';
+                wrap.classList.toggle('tf-single-page', p <= 1);
                 if (p <= 1) return;
                 if (p > 12) {
                     var counter = document.createElement('span');
@@ -108,22 +138,30 @@
             function goTo(p) {
                 var total = pageCount();
                 page = ((p % total) + total) % total;
-                /* offset = page × (viewport width + gap) — exact because
-                   each slide width = (viewport – gap×(V−1)) / V, so
-                   V slides + V−1 gaps = viewport + gap */
                 track.style.transform = 'translateX(-' + offsetFor(page) + 'px)';
                 updateDots();
             }
 
-            function startTimer() { timer = setInterval(function () { goTo(page + 1); }, 5000); }
+            // Never more than one timer, and none while someone is reading or interacting.
+            function startTimer() {
+                stopTimer();
+                if (hovering || wrap.contains(document.activeElement) && document.activeElement.matches(':focus-visible')) return;
+                if (reduceMotion && reduceMotion.matches) return;
+                timer = setInterval(function () { if (!document.hidden) goTo(page + 1); }, 5000);
+            }
             function stopTimer()  { clearInterval(timer); }
 
             visible();
+            fitArrows();
+            visible();
             buildDots();
-            if (btnPrev) btnPrev.addEventListener('click', function () { goTo(page - 1); stopTimer(); startTimer(); });
-            if (btnNext) btnNext.addEventListener('click', function () { goTo(page + 1); stopTimer(); startTimer(); });
-            wrap.addEventListener('mouseenter', stopTimer);
-            wrap.addEventListener('mouseleave', startTimer);
+            if (btnPrev) btnPrev.addEventListener('click', function () { goTo(page - 1); startTimer(); });
+            if (btnNext) btnNext.addEventListener('click', function () { goTo(page + 1); startTimer(); });
+            // Mouse only: a tap on a touch screen must not pause the slider for good.
+            wrap.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { hovering = true; stopTimer(); } });
+            wrap.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { hovering = false; startTimer(); } });
+            wrap.addEventListener('focusin', function () { if (document.activeElement.matches(':focus-visible')) stopTimer(); });
+            wrap.addEventListener('focusout', function () { setTimeout(startTimer, 0); });
             startTimer();
 
             // ── Mouse / touch drag: follow the pointer, then snap to the next or previous page ──
@@ -160,12 +198,13 @@
             function onUp(e) {
                 if (!drag || e.pointerId !== drag.id) return;
                 var d = drag; drag = null;
-                if (!d.moved) return;
+                if (!d.moved) { startTimer(); return; }
                 var dx = e.clientX - d.x;
                 wrap.classList.remove('tf-dragging');
                 track.style.transition = '';
                 var target = page;
-                if (Math.abs(dx) > viewport.offsetWidth * 0.15) target = page + (dx < 0 ? 1 : -1);
+                // Move by the number of cards dragged past, at least one for a deliberate swipe.
+                if (Math.abs(dx) > Math.min(60, step() * 0.15)) target = page + (dx < 0 ? 1 : -1) * Math.max(1, Math.round(Math.abs(dx) / step()));
                 target = Math.max(0, Math.min(pageCount() - 1, target));
                 goTo(target);
                 startTimer();
@@ -183,7 +222,7 @@
             var resizeTO;
             window.addEventListener('resize', function () {
                 clearTimeout(resizeTO);
-                resizeTO = setTimeout(function () { page = 0; buildDots(); goTo(0); }, 200);
+                resizeTO = setTimeout(function () { fitArrows(); page = 0; buildDots(); goTo(0); }, 200);
             });
 
             // Lets initHideButtons() below rebuild dots/count and re-clamp
@@ -218,6 +257,7 @@
                 var tfWrap   = btn.closest('.tf-wrap');
                 var carouselOuter = btn.closest('.tf-carousel-outer');
 
+                var label = btn.textContent;
                 btn.disabled    = true;
                 btn.textContent = '…';
 
@@ -232,7 +272,7 @@
                     .then(function (res) {
                         if (!res.success) {
                             btn.disabled    = false;
-                            btn.textContent = 'Hide';
+                            btn.textContent = label;
                             return;
                         }
                         // Fade card out and remove
@@ -255,7 +295,7 @@
                     })
                     .catch(function () {
                         btn.disabled    = false;
-                        btn.textContent = 'Hide';
+                        btn.textContent = label;
                     });
             });
         });

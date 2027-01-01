@@ -18,7 +18,8 @@ class TrustFusion_Free_Activator
      */
     public static function activate(): void
     {
-        self::create_tables();
+        delete_option('trustfusion_db_version');
+        self::maybe_upgrade_schema();
 
         // No recurring background sync is scheduled here — the Free plugin
         // only ever calls the API once at connect-time (admin-add-new.php)
@@ -60,6 +61,7 @@ class TrustFusion_Free_Activator
             relative_time VARCHAR(100) DEFAULT NULL,
             profile_photo_url VARCHAR(500) DEFAULT NULL,
             author_url VARCHAR(500) DEFAULT NULL,
+            published_at DATETIME NULL DEFAULT NULL,
             created_at DATETIME NULL DEFAULT NULL,
             updated_at DATETIME NULL DEFAULT NULL,
             PRIMARY KEY  (id),
@@ -101,6 +103,11 @@ class TrustFusion_Free_Activator
     public static function maybe_upgrade_schema(): void
     {
         global $wpdb;
+
+        // The checks below query the database structure, so they only run after an update.
+        if (get_option('trustfusion_db_version') === TRUSTFUSION_VERSION) {
+            return;
+        }
 
         self::create_tables();
 
@@ -154,6 +161,11 @@ class TrustFusion_Free_Activator
                 self::drop_index_if_exists($reviews, 'review_id');
                 $wpdb->query("ALTER TABLE {$reviews} ADD UNIQUE KEY review_unique (place_id, review_id)"); // phpcs:ignore
             }
+        }
+
+        // Record success only; if a column is still missing, try again on the next request.
+        if (self::table_exists($reviews) && in_array('published_at', self::columns($reviews), true)) {
+            update_option('trustfusion_db_version', TRUSTFUSION_VERSION, true);
         }
     }
 

@@ -93,6 +93,8 @@ class TrustFusion_Free_API_Client
             'relative_time'     => $rev['relative_time']      ?? null,
             'profile_photo_url' => $rev['profile_photo_url'] ?? null,
             'author_url'        => $rev['author_url']        ?? null,
+            // UTC. Lets "2 months ago" stay correct long after the sync.
+            'published_at'      => !empty($rev['time']) ? gmdate('Y-m-d H:i:s', (int) $rev['time']) : null,
             'created_at'        => current_time('mysql'),
             'updated_at'        => current_time('mysql'),
         ];

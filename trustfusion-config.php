@@ -12,7 +12,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('TRUSTFUSION_VERSION')) {
-    define('TRUSTFUSION_VERSION', '2.1.2');
+    define('TRUSTFUSION_VERSION', '2.2.0');
 }
 
 if (!defined('TRUSTFUSION_PATH')) {

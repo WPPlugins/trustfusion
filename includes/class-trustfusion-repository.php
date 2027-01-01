@@ -44,15 +44,16 @@ class TrustFusion_Free_Repository
         $author_url = isset($row['author_url']) && $row['author_url'] !== '' ? esc_url_raw($row['author_url']) : null;
 
         $now = current_time('mysql');
+        $published_at = !empty($row['published_at']) ? sanitize_text_field($row['published_at']) : '';
 
         // Table name is hardcoded; every value below is a placeholder.
         // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
         $res = $wpdb->query($wpdb->prepare(
             "
             INSERT INTO {$this->reviews_table}
-                (place_id, review_id, author_name, rating, text, relative_time, profile_photo_url, author_url, created_at, updated_at)
+                (place_id, review_id, author_name, rating, text, relative_time, profile_photo_url, author_url, published_at, created_at, updated_at)
             VALUES
-                (%s, %s, %s, %d, %s, %s, %s, %s, %s, %s)
+                (%s, %s, %s, %d, %s, %s, %s, %s, NULLIF(%s, ''), %s, %s)
             ON DUPLICATE KEY UPDATE
                 author_name = VALUES(author_name),
                 rating = VALUES(rating),
@@ -60,6 +61,7 @@ class TrustFusion_Free_Repository
                 relative_time = VALUES(relative_time),
                 profile_photo_url = VALUES(profile_photo_url),
                 author_url = VALUES(author_url),
+                published_at = COALESCE(VALUES(published_at), published_at),
                 updated_at = VALUES(updated_at)
         ",
             $place_id,
@@ -70,6 +72,7 @@ class TrustFusion_Free_Repository
             $relative_time,
             $profile_photo_url,
             $author_url,
+            $published_at,
             $now,
             $now
         ));
@@ -93,10 +96,10 @@ class TrustFusion_Free_Repository
         // Table name is hardcoded, not user input.
         // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
         $rows = $wpdb->get_results($wpdb->prepare(
-            "SELECT id, place_id, review_id, author_name, rating, text, relative_time, profile_photo_url, author_url, created_at, updated_at
+            "SELECT id, place_id, review_id, author_name, rating, text, relative_time, profile_photo_url, author_url, published_at, created_at, updated_at
              FROM {$this->reviews_table}
              WHERE place_id = %s
-             ORDER BY id DESC
+             ORDER BY published_at DESC, id DESC
              LIMIT %d OFFSET %d",
             $place_id,
             $limit,
@@ -306,11 +309,14 @@ class TrustFusion_Free_Repository
         global $wpdb;
         $place_id = sanitize_text_field($place_id);
         $data = [
-            'last_sync' => current_time('mysql'),
             'last_error' => $error ? wp_kses_post($error) : null,
             'updated_at' => current_time('mysql'),
         ];
-        $formats = ['%s', '%s', '%s'];
+        // Only a successful sync counts: a failed one must not start the monthly wait.
+        if (!$error) {
+            $data['last_sync'] = current_time('mysql');
+        }
+        $formats = array_fill(0, count($data), '%s');
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- array-based $wpdb->update(), not raw SQL.
         $res = $wpdb->update($this->profiles_table, $data, ['place_id' => $place_id], $formats, ['%s']);
         // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching

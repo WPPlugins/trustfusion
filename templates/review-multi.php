@@ -153,8 +153,8 @@ $uid    = 'tf-carousel-' . substr(md5(($place ?? '') . $limit), 0, 8);
                             <?php endif; ?>
                             <div class="tf-author">
                                 <strong><?php echo wp_kses(trustfusion_author_name_html($r), ['a'=>['class'=>[],'href'=>[],'target'=>[],'rel'=>[]]]); ?></strong>
-                                <?php if (!empty($r['relative_time'])): ?>
-                                    <span class="tf-time"><?php echo esc_html($r['relative_time']); ?></span>
+                                <?php if (trustfusion_review_date($r) !== ''): ?>
+                                    <span class="tf-time"><?php echo esc_html(trustfusion_review_date($r)); ?></span>
                                 <?php endif; ?>
                             </div>
                             <?php if (isset($r['rating'])): ?>
@@ -190,8 +190,8 @@ $uid    = 'tf-carousel-' . substr(md5(($place ?? '') . $limit), 0, 8);
                                     <?php endif; ?>
                                     <div class="tf-author">
                                         <strong><?php echo wp_kses(trustfusion_author_name_html($r), ['a'=>['class'=>[],'href'=>[],'target'=>[],'rel'=>[]]]); ?></strong>
-                                        <?php if (!empty($r['relative_time'])): ?>
-                                            <span class="tf-time"><?php echo esc_html($r['relative_time']); ?></span>
+                                        <?php if (trustfusion_review_date($r) !== ''): ?>
+                                            <span class="tf-time"><?php echo esc_html(trustfusion_review_date($r)); ?></span>
                                         <?php endif; ?>
                                     </div>
                                 </div>
@@ -219,8 +219,8 @@ $uid    = 'tf-carousel-' . substr(md5(($place ?? '') . $limit), 0, 8);
                             <?php endif; ?>
                             <div class="tf-author">
                                 <strong><?php echo wp_kses(trustfusion_author_name_html($r), ['a'=>['class'=>[],'href'=>[],'target'=>[],'rel'=>[]]]); ?></strong>
-                                <?php if (!empty($r['relative_time'])): ?>
-                                    <span class="tf-time"><?php echo esc_html($r['relative_time']); ?></span>
+                                <?php if (trustfusion_review_date($r) !== ''): ?>
+                                    <span class="tf-time"><?php echo esc_html(trustfusion_review_date($r)); ?></span>
                                 <?php endif; ?>
                             </div>
                         </div>

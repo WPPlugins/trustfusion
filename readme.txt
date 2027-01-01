@@ -3,9 +3,9 @@ Contributors: forkanhossain
 Donate link: https://wise.com/pay/me/mdforkanh
 Tags: google reviews, reviews slider, google business profile, review widget, testimonials
 Requires at least: 5.6
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.1.2
+Stable tag: 2.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,7 +31,7 @@ Use a different layout in every shortcode:
 * **Grid – Scroll Excerpt** — the same grid, with each review scrolling inside its card.
 * **List** — one review per row, with "Read more" on long reviews.
 * **List – Scroll Excerpt** — the same list, with scrolling review text.
-* **Carousel** — a full-width review slider with your business header, arrows, dots and auto-play. Drag with the mouse or swipe on touch screens.
+* **Carousel** — a full-width review slider with your business header, arrows, dots and auto-play, moving one review at a time. Drag with the mouse or swipe on touch screens.
 * **Carousel – Inline** — a slider with your business logo, star rating and "review us on Google" button on the left, and scrollable review cards on the right.
 
 = Features =
@@ -88,7 +88,7 @@ Grid, Grid – Scroll Excerpt, List, List – Scroll Excerpt, Carousel and Carou
 Grid and List shorten long reviews with "Read more". The Scroll Excerpt layouts keep cards the same height and let visitors scroll inside the review to read it in full.
 
 = Can visitors drag or swipe the carousel? =
-Yes. Both carousel layouts support mouse drag, touch swipe, arrows and dots, and auto-advance until the visitor hovers over them.
+Yes. Both carousel layouts support mouse drag, touch swipe, arrows and dots, and move one review at a time. Auto-play pauses while the visitor hovers over them or uses the keyboard, and is off for visitors who prefer reduced motion.
 
 = How do I add my business logo? =
 Go to **TrustFusion → Overview**, click **Set Logo** and choose an image from the Media Library. Without one, TrustFusion uses your site logo, then your site icon.
@@ -100,7 +100,7 @@ Untick them under **TrustFusion → Settings → Display Options** to change the
 Yes. It outputs JSON-LD `AggregateRating` markup using your business's real Google rating and review count. Google decides whether to show rich results, so they can't be guaranteed.
 
 = How often are reviews synced? =
-When you connect a business and when you reactivate the plugin. "Sync Reviews Now" refreshes a business up to once a month through the relay. With your own Google Maps/Places API key, manual sync works anytime on your own Google quota.
+When you connect a business and when you reactivate the plugin. "Sync Reviews Now" refreshes a business up to once a month through the relay, and the Overview page shows when the next sync is available. With your own Google Maps/Places API key, manual sync works anytime on your own Google quota.
 
 = How many reviews can I display? =
 The plugin sets no limit of its own. It shows what the relay or your own API key returns, and you can set `limit` in the shortcode. Without a TrustFusion Pro license, the shared relay currently returns up to 10 reviews per business.
@@ -109,7 +109,7 @@ The plugin sets no limit of its own. It shows what the relay or your own API key
 Yes. Connect as many businesses as you like and show them separately, or merge several with the `ids` attribute.
 
 = Can I hide a review? =
-Yes, from **Manage Reviews**, or with the "Hide review" button administrators see on the front end. Hidden reviews are excluded from the page and from the schema rating.
+Yes, from **Manage Reviews**, or with the "Hide review" button administrators see on the front end (in carousels it appears when you point at a card). Hidden reviews are excluded from the page and from the schema rating.
 
 = Will it slow down my site? =
 No. Reviews are stored in your database, and the plugin's CSS and JavaScript load only on pages that use the shortcode.
@@ -144,6 +144,20 @@ When you connect a business without entering your own Google API key (the defaul
 This service is provided by Web City Lab — [Terms of Service](https://reviews.webcitylab.com/terms-of-service-trustfusion/) — [Privacy Policy](https://reviews.webcitylab.com/privacy-policy-trustfusion/) — [Data Deletion Policy](https://reviews.webcitylab.com/data-deletion-policy-trustfusion/).
 
 == Changelog ==
+
+= 2.2.0 =
+* Improved: both carousel layouts now line up with the edges of your page content. The arrows sit on the card edges, and move inside automatically where there is no room.
+* Changed: the carousel arrows, auto-play and swipe now move one review at a time.
+* New: the Overview page shows when the next manual sync is available.
+* Fixed: a failed sync no longer starts the one-month wait.
+* Fixed: review dates such as "a month ago" stayed the same until the next sync. They are now worked out from the date the review was written (after your next sync).
+* Improved: reviews are listed newest first by the date they were written, including in the merged multi-location feed.
+* Fixed: the last line of a long review could be cut in half inside its card.
+* Fixed: the carousel could speed up after using the arrows. It now also pauses for keyboard users, and does not auto-play for visitors who prefer reduced motion.
+* Fixed: carousel arrows are hidden when all reviews already fit.
+* Improved: the administrator "Hide review" button in carousels appears only when you point at a card.
+* Improved: faster page loads — the database structure is now checked only after an update instead of on every request.
+* Fixed: a changed business logo now shows right away on sites with a page cache.
 
 = 2.1.2 =
 * New: **"Powered by Google" text** can be shown or hidden in the Carousel – Inline layout (TrustFusion → Settings → Display Options, or `show_powered_by="no"` on the shortcode).
@@ -244,6 +258,9 @@ This service is provided by Web City Lab — [Terms of Service](https://reviews.
 * Initial release.
 
 == Upgrade Notice ==
+
+= 2.2.0 =
+Carousels now line up with your content and move one review at a time, with fixes for auto-play and failed syncs, and faster page loads. Review dates update after your next sync.
 
 = 2.1.2 =
 Adds a Powered by Google toggle, linked company and reviewer names, consistent orange stars and dots, tighter card spacing and better tablet and phone layouts. Reviewer profile links appear after the next review sync.

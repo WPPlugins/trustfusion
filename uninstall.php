@@ -51,4 +51,5 @@ if ($remove_data) {
 // Always clear scheduled cron and the one-time preference flag regardless of choice
 wp_clear_scheduled_hook('trustfusion_cron_sync');
 delete_option('trustfusion_remove_data_on_uninstall');
+delete_option('trustfusion_db_version');
 // phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound

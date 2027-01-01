@@ -272,12 +272,22 @@ foreach ($profiles as $p):
         </div>
     </div>
 
+    <?php
+    // Without an own API key, manual sync through the relay is once a month.
+    $next_sync = 0;
+    if (!$api_key && !empty($p['last_sync'])) {
+        $next_sync = strtotime($p['last_sync']) + TrustFusion_Free_Shortcode::MANUAL_SYNC_COOLDOWN;
+        if ($next_sync <= current_time('timestamp')) {
+            $next_sync = 0;
+        }
+    }
+    ?>
     <!-- Action buttons -->
     <div style="padding:0 22px 18px;display:flex;gap:8px;flex-wrap:wrap">
         <form method="post" style="margin:0">
             <?php wp_nonce_field('trustfusion_sync_now'); ?>
             <input type="hidden" name="trustfusion_place_id" value="<?php echo esc_attr($pid); ?>">
-            <button type="submit" name="trustfusion_sync_place" value="1" class="button">
+            <button type="submit" name="trustfusion_sync_place" value="1" class="button" <?php disabled($next_sync > 0); ?>>
                 &#8635; <?php esc_html_e('Sync Reviews Now', 'trustfusion'); ?>
             </button>
         </form>
@@ -299,6 +309,12 @@ foreach ($profiles as $p):
                 <?php esc_html_e('Disconnect', 'trustfusion'); ?>
             </button>
         </form>
+        <?php if ($next_sync): ?>
+            <p style="flex-basis:100%;margin:0;font-size:12px;color:#6b7280"><?php
+                /* translators: %s: date when the next manual sync is possible. */
+                printf(esc_html__('Next sync available on %s.', 'trustfusion'), esc_html(date_i18n(get_option('date_format'), $next_sync)));
+            ?></p>
+        <?php endif; ?>
     </div>
 </div>
 <?php endforeach; ?>

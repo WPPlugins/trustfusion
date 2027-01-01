@@ -30,9 +30,28 @@ function trustfusion_sanitize_review(array $review): array
         'updated_at'        => isset($review['updated_at'])        ? sanitize_text_field($review['updated_at'])        : current_time('mysql'),
     ];
 
+    $out['published_at'] = !empty($review['published_at']) ? sanitize_text_field($review['published_at']) : null;
+
     $out['rating'] = max(0, min(5, $out['rating']));
 
     return $out;
+}
+
+/**
+ * Age of a review, worked out now so it does not freeze at the last sync.
+ * Falls back to Google's text for reviews synced before publish times were stored.
+ */
+function trustfusion_review_date(array $r): string
+{
+    $time = !empty($r['published_at']) ? strtotime($r['published_at'] . ' UTC') : 0;
+    if ($time) {
+        /* translators: %s: time span, for example "2 months". */
+        return sprintf(__('%s ago', 'trustfusion'), human_time_diff($time, time()));
+    }
+    if (!empty($r['relative_time'])) {
+        return (string) $r['relative_time'];
+    }
+    return !empty($r['created_at']) ? date_i18n(get_option('date_format'), strtotime($r['created_at'])) : '';
 }
 
 /**

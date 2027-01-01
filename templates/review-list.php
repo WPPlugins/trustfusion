@@ -108,10 +108,9 @@ endif;
                         <?php endif; ?>
                         <div class="tf-author">
                             <strong><?php echo wp_kses(trustfusion_author_name_html($r), ['a'=>['class'=>[],'href'=>[],'target'=>[],'rel'=>[]]]); ?></strong>
-                            <?php if (!$show['date']): ?>
-<?php elseif (!empty($r['relative_time'])): ?>
-                                <span class="tf-time"><?php echo esc_html($r['relative_time']); ?></span>
-                            <?php endif; ?>
+                            <?php if ($show['date'] && ($_date = trustfusion_review_date($r)) !== ''): ?>
+                                        <span class="tf-time"><?php echo esc_html($_date); ?></span>
+                                    <?php endif; ?>
                         </div>
                         <?php if (isset($r['rating'])): ?>
                             <div class="tf-rating"><?php echo esc_html(str_repeat('★', max(0, min(5, (int) $r['rating'])))); ?></div>

@@ -71,7 +71,7 @@ $hidden_count = count($hidden);
                 <td style="color:#f59e0b;font-size:14px"><?php echo esc_html($stars); ?></td>
                 <td>
                     <strong><?php echo esc_html($r['author_name'] ?? '—'); ?></strong><br>
-                    <small style="color:#6b7280"><?php echo esc_html($r['relative_time'] ?? ''); ?></small>
+                    <small style="color:#6b7280"><?php echo esc_html(trustfusion_review_date($r)); ?></small>
                 </td>
                 <td style="font-size:13px"><?php echo esc_html($excerpt); ?></td>
                 <td style="font-size:12px;color:#6b7280"><?php echo esc_html($r['_location_name']); ?></td>

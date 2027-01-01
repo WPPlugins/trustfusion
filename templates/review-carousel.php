@@ -124,11 +124,8 @@ $uid = 'tf-carousel-' . substr(md5($place . $limit), 0, 8);
                                 <?php endif; ?>
                                 <div class="tf-author">
                                     <strong><?php echo wp_kses(trustfusion_author_name_html($r), ['a'=>['class'=>[],'href'=>[],'target'=>[],'rel'=>[]]]); ?></strong>
-                                    <?php if (!$show['date']): ?>
-<?php elseif (!empty($r['relative_time'])): ?>
-                                        <span class="tf-time"><?php echo esc_html($r['relative_time']); ?></span>
-                                    <?php elseif (!empty($r['created_at'])): ?>
-                                        <span class="tf-time"><?php echo esc_html(date_i18n(get_option('date_format'), strtotime($r['created_at']))); ?></span>
+                                    <?php if ($show['date'] && ($_date = trustfusion_review_date($r)) !== ''): ?>
+                                        <span class="tf-time"><?php echo esc_html($_date); ?></span>
                                     <?php endif; ?>
                                 </div>
                             </div>

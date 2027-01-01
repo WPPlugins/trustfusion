@@ -3,7 +3,7 @@
  * Plugin Name:       TrustFusion — Show Reviews from Google Business Profile
  * Plugin URI:        https://reviews.webcitylab.com
  * Description:       Show Google reviews on WordPress with grid, list, carousel and slider layouts, JSON-LD review schema and multi-location support. No API key needed.
- * Version:           2.1.2
+ * Version:           2.2.0
  * Requires at least: 5.6
  * Requires PHP:      7.4
  * Author:            Forkan Hossain
@@ -138,6 +138,7 @@ add_action('admin_init', function (): void {
             unset($logos[$pid]);
         }
         update_option('trustfusion_business_logos', $logos, false);
+        trustfusion_purge_page_cache();
     }
     wp_safe_redirect(admin_url('admin.php?page=trustfusion_overview'));
     exit;

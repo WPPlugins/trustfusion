@@ -121,7 +121,7 @@ class TrustFusion_Free_Shortcode
             if (!empty($hidden_ids)) {
                 $merged = array_values(array_filter($merged, fn($r) => !in_array($r['review_id'], $hidden_ids, true)));
             }
-            usort($merged, fn($a, $b) => (int) $b['id'] - (int) $a['id']);
+            usort($merged, fn($a, $b) => [(string) ($b['published_at'] ?? ''), (int) $b['id']] <=> [(string) ($a['published_at'] ?? ''), (int) $a['id']]);
             $reviews = array_slice($merged, 0, $limit);
             $place   = $places[0];
             // Prefer each business's real Google totals over counting only the reviews stored locally.
